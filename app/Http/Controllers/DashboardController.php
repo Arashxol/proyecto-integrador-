@@ -10,7 +10,6 @@ use App\Models\Pago;
 use App\Models\AuditoriaLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Inertia;
 
 class DashboardController extends Controller
 {

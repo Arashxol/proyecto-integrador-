@@ -9,6 +9,7 @@ use App\Models\Muestra;
 use App\Models\AuditoriaLog;
 use App\Libraries\Validaciones;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class ResultadoController extends Controller {

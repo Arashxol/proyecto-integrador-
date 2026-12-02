@@ -7,6 +7,12 @@
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
+<div class="d-flex justify-content-end mb-3">
+  <a href="{{ route('qa.anomalias') }}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-activity"></i> Ver detección de resultados anómalos
+  </a>
+</div>
+
 <div class="row g-4">
 
   <div class="col-lg-5">

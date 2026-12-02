@@ -101,8 +101,20 @@ Route::middleware(['auth'])->group(function () {
 
     // Plataforma QA – Automatización de pruebas
     Route::middleware([CheckRol::class . ':Administrador,Bioquimico,Recepcionista'])->group(function () {
-        Route::get('/qa', [\App\Http\Controllers\QATestController::class, 'index'])->name('qa.index');
-        Route::post('/qa/ejecutar', [\App\Http\Controllers\QATestController::class, 'ejecutar'])->name('qa.ejecutar');
+        Route::get('/qa', [\Qa\QATestController::class, 'index'])->name('qa.index');
+        Route::post('/qa/ejecutar', [\Qa\QATestController::class, 'ejecutar'])->name('qa.ejecutar');
+
+        // Deteccion de resultados anomalos (graficas, algoritmo, validacion y comparativa)
+        Route::get('/qa/anomalias', [\Qa\DeteccionAnomaliasController::class, 'index'])->name('qa.anomalias');
+        Route::get('/qa/anomalias/comparar', [\Qa\DeteccionAnomaliasController::class, 'comparar'])->name('qa.anomalias.comparar');
+        Route::get('/qa/anomalias/{id}', [\Qa\DeteccionAnomaliasController::class, 'detalle'])->name('qa.anomalias.detalle')->whereNumber('id');
+    });
+
+    // Machine Learning: deteccion de anomalias en resultados de laboratorio (Isolation Forest)
+    Route::middleware([CheckRol::class . ':Administrador,Bioquimico'])->group(function () {
+        Route::get('/analisis-ml', [\App\Http\Controllers\MLAnomaliasController::class, 'index'])->name('ml.index');
+        Route::post('/analisis-ml/ejecutar', [\App\Http\Controllers\MLAnomaliasController::class, 'ejecutar'])->name('ml.ejecutar');
+        Route::get('/analisis-ml/comparar', [\App\Http\Controllers\MLAnomaliasController::class, 'comparar'])->name('ml.comparar');
     });
 
 });

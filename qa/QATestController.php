@@ -1,6 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace Qa;
+
+use App\Http\Controllers\Controller;
+use Qa\QaEjecucion;
+use Qa\QaResultado;
 
 use App\Libraries\PDFGenerator;
 use Illuminate\Http\Request;
@@ -230,7 +234,7 @@ class QATestController extends Controller
     {
         $catalogo = $this->getCatalogo();
         $tipos    = array_keys($catalogo);
-        return view('qa.index', compact('catalogo', 'tipos'));
+        return view('qa::index', compact('catalogo', 'tipos'));
     }
 
     // ============================================================
@@ -292,6 +296,33 @@ class QATestController extends Controller
         ];
         $ejecucion['pct_exito'] = $ejecucion['total'] > 0
             ? round(($ejecucion['pass'] / $ejecucion['total']) * 100, 1) : 0;
+
+        $ejec = QaEjecucion::create([
+            'suite_key'  => $suite,
+            'suite_label'=> $suiteData['label'],
+            'tipo'       => ucfirst(str_replace('_', ' ', $tipo)),
+            'ambiente'   => $baseUrl,
+            'email'      => $email,
+            'total'      => $ejecucion['total'],
+            'pass'       => $ejecucion['pass'],
+            'fail'       => $ejecucion['fail'],
+            'skipped'    => $ejecucion['skipped'],
+            'not_run'    => $ejecucion['not_run'],
+            'pct_exito'  => $ejecucion['pct_exito'],
+            'inicio'     => $ejecucion['inicio'],
+            'fin'        => $ejecucion['fin'],
+            'duracion'   => $duracion,
+        ]);
+        foreach ($ejecucion['resultados'] as $id => $r) {
+            QaResultado::create([
+                'ejecucion_id' => $ejec->id,
+                'caso_id'      => $id,
+                'nombre'       => $r['nombre'] ?? $id,
+                'estado'       => $r['estado'],
+                'duracion_ms'  => $r['duracion_ms'] ?? 0,
+                'observacion'  => $r['observacion'] ?? '',
+            ]);
+        }
 
         $htmlPath = $this->generarReporteHTML($ejecucion);
         $pdfPath  = $this->generarInformePDF($ejecucion);

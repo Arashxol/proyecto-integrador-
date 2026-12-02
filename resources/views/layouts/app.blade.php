@@ -80,6 +80,12 @@ body{ background:#f1f3f6; font-family: system-ui, -apple-system, Segoe UI, Robot
   @if(in_array(auth()->user()->rol, ['Administrador','Recepcionista','Bioquimico']))
   <div class="nav-section">Reportes</div>
   <a href="{{ route('laboratorio.reportes') }}" class="nav-link {{ request()->routeIs('laboratorio.reportes') ? 'active' : '' }}"><i class="bi bi-graph-up"></i> Reportes</a>
+  <div class="nav-section">Calidad (QA)</div>
+  <a href="{{ route('qa.index') }}" class="nav-link {{ request()->routeIs('qa.index') ? 'active' : '' }}"><i class="bi bi-bug"></i> Pruebas QA</a>
+  <a href="{{ route('qa.anomalias') }}" class="nav-link {{ request()->routeIs('qa.anomalias*') ? 'active' : '' }}"><i class="bi bi-activity"></i> Anomalías QA</a>
+  @if(in_array(auth()->user()->rol, ['Administrador','Bioquimico']))
+  <a href="{{ route('ml.index') }}" class="nav-link {{ request()->routeIs('ml.*') ? 'active' : '' }}"><i class="bi bi-robot"></i> ML · Anomalías</a>
+  @endif
   @endif
 
   @if(auth()->user()->rol==='Paciente')

@@ -74,6 +74,20 @@
 <td><span class="badge bg-{{ $r->estado==='Validado'?'success':($r->estado==='Pendiente'?'warning':'danger') }}">{{ $r->estado }}</span></td>
 <td class="no-print">
 <div class="d-flex gap-1">
+<button type="button" class="btn btn-sm btn-outline-info btn-detalle" title="Ver detalle"
+  data-id="{{ $r->id }}"
+  data-fecha="{{ $r->created_at->format('d/m/Y') }}"
+  data-paciente="{{ $r->muestra->orden->paciente->nombre_completo }}"
+  data-ci="{{ $r->muestra->orden->paciente->ci }}"
+  data-orden="{{ $r->muestra->orden->codigo_orden }}"
+  data-analisis="{{ $r->muestra->tipoAnalisis->nombre }}"
+  data-resultado="{{ $r->resultado }}"
+  data-referencia="{{ $r->valores_referencia }}"
+  data-estado="{{ $r->estado }}"
+  data-bioquimico="{{ $r->bioquimico->name ?? '—' }}"
+  data-validacion="{{ $r->fecha_validacion?->format('d/m/Y H:i') ?? '—' }}">
+  <i class="bi bi-eye"></i>
+</button>
 <a href="{{ route('resultados.paciente', $r->muestra->orden->paciente_id) }}" class="btn btn-sm btn-outline-primary" title="Ver resultados del paciente"><i class="bi bi-person"></i></a>
 <a href="{{ route('resultados.exportar', $r->muestra->orden->paciente_id) }}" class="btn btn-sm btn-outline-success" title="Exportar PDF"><i class="bi bi-file-earmark-pdf"></i></a>
 </div>
@@ -87,6 +101,58 @@
 </div>
 @if(method_exists($resultados, 'links'))<div class="card-footer no-print">{{ $resultados->links() }}</div>@endif
 </div>
+
+<!-- Vista interna de detalle del resultado -->
+<div class="modal fade" id="detalleResultadoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-clipboard2-pulse"></i> Detalle del resultado #<span id="det-id"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><strong>Fecha:</strong> <span id="det-fecha"></span></div>
+          <div class="col-md-6"><strong>Estado:</strong> <span id="det-estado" class="badge"></span></div>
+          <div class="col-md-6"><strong>Paciente:</strong> <span id="det-paciente"></span></div>
+          <div class="col-md-6"><strong>CI:</strong> <span id="det-ci"></span></div>
+          <div class="col-md-6"><strong>Orden:</strong> <span id="det-orden"></span></div>
+          <div class="col-md-6"><strong>Análisis:</strong> <span id="det-analisis"></span></div>
+          <div class="col-12"><strong>Resultado:</strong> <span id="det-resultado" class="fw-bold text-success"></span></div>
+          <div class="col-12"><strong>Referencia:</strong> <span id="det-referencia" class="text-muted"></span></div>
+          <div class="col-md-6"><strong>Validado por:</strong> <span id="det-bioquimico"></span></div>
+          <div class="col-md-6"><strong>Fecha validación:</strong> <span id="det-validacion"></span></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest('.btn-detalle');
+  if (!btn) return;
+  const d = btn.dataset;
+  document.getElementById('det-id').textContent = d.id || '';
+  document.getElementById('det-fecha').textContent = d.fecha || '';
+  document.getElementById('det-paciente').textContent = d.paciente || '';
+  document.getElementById('det-ci').textContent = d.ci || '';
+  document.getElementById('det-orden').textContent = d.orden || '';
+  document.getElementById('det-analisis').textContent = d.analisis || '';
+  document.getElementById('det-resultado').textContent = d.resultado || '';
+  document.getElementById('det-referencia').textContent = d.referencia || '';
+  const est = document.getElementById('det-estado');
+  est.textContent = d.estado || '';
+  est.className = 'badge bg-' + (d.estado === 'Validado' ? 'success' : (d.estado === 'Pendiente' ? 'warning' : 'danger'));
+  document.getElementById('det-bioquimico').textContent = d.bioquimico || '';
+  document.getElementById('det-validacion').textContent = d.validacion || '';
+  const modal = new bootstrap.Modal(document.getElementById('detalleResultadoModal'));
+  modal.show();
+});
+</script>
 @endsection
 
 @push('head')
