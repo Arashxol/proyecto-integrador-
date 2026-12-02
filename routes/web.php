@@ -96,18 +96,8 @@ Route::middleware(['auth'])->group(function () {
     // Gestión de Citas - Recepción y Administrador
     Route::middleware([CheckRol::class . ':Administrador,Recepcionista'])->group(function () {
         Route::get('/citas', [\App\Http\Controllers\CitaController::class, 'index'])->name('citas.index');
+        Route::post('/citas', [\App\Http\Controllers\CitaController::class, 'crear'])->name('citas.crear');
         Route::post('/citas/{id}/estado', [\App\Http\Controllers\CitaController::class, 'actualizarEstado'])->name('citas.estado');
-    });
-
-    // Plataforma QA – Automatización de pruebas
-    Route::middleware([CheckRol::class . ':Administrador,Bioquimico,Recepcionista'])->group(function () {
-        Route::get('/qa', [\Qa\QATestController::class, 'index'])->name('qa.index');
-        Route::post('/qa/ejecutar', [\Qa\QATestController::class, 'ejecutar'])->name('qa.ejecutar');
-
-        // Deteccion de resultados anomalos (graficas, algoritmo, validacion y comparativa)
-        Route::get('/qa/anomalias', [\Qa\DeteccionAnomaliasController::class, 'index'])->name('qa.anomalias');
-        Route::get('/qa/anomalias/comparar', [\Qa\DeteccionAnomaliasController::class, 'comparar'])->name('qa.anomalias.comparar');
-        Route::get('/qa/anomalias/{id}', [\Qa\DeteccionAnomaliasController::class, 'detalle'])->name('qa.anomalias.detalle')->whereNumber('id');
     });
 
     // Machine Learning: deteccion de anomalias en resultados de laboratorio (Isolation Forest)

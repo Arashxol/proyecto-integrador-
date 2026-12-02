@@ -4,6 +4,62 @@
 @section('top_subtitle','Agenda de pacientes')
 
 @section('content')
+<details class="card shadow-sm mb-3" @if($errors->any()) open @endif>
+    <summary class="card-header bg-white fw-semibold">
+        <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i> Nueva cita
+    </summary>
+    <div class="card-body">
+        @if($pacientes->isEmpty())
+            <p class="mb-0">Para agendar una cita, primero <a href="{{ route('pacientes.crear') }}">registra un paciente</a>.</p>
+        @else
+            <form action="{{ route('citas.crear') }}" method="POST" class="row g-3">
+                @csrf
+                <div class="col-12 col-md-6">
+                    <label for="cita-paciente" class="form-label">Paciente</label>
+                    <select id="cita-paciente" name="paciente_id" class="form-select" required>
+                        <option value="">Selecciona por nombre o CI</option>
+                        @foreach($pacientes as $paciente)
+                            <option value="{{ $paciente->id }}" @selected(old('paciente_id') == $paciente->id)>
+                                {{ $paciente->nombre_completo }} · CI {{ $paciente->ci }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="cita-fecha" class="form-label">Fecha</label>
+                    <input id="cita-fecha" type="date" name="fecha" class="form-control" min="{{ today()->toDateString() }}" value="{{ old('fecha', today()->toDateString()) }}" required>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="cita-hora" class="form-label">Hora</label>
+                    <input id="cita-hora" type="time" name="hora" class="form-control" value="{{ old('hora') }}" required>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label for="cita-tipo" class="form-label">Tipo</label>
+                    <select id="cita-tipo" name="tipo" class="form-select" required>
+                        @foreach($tipos as $tipo)
+                            <option @selected(old('tipo', $tipos[0]) === $tipo)>{{ $tipo }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label for="cita-estado" class="form-label">Estado inicial</label>
+                    <select id="cita-estado" name="estado" class="form-select" required>
+                        <option @selected(old('estado', 'Pendiente') === 'Pendiente')>Pendiente</option>
+                        <option @selected(old('estado') === 'Confirmada')>Confirmada</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label for="cita-motivo" class="form-label">Motivo (opcional)</label>
+                    <textarea id="cita-motivo" name="motivo" class="form-control" rows="2" maxlength="1000">{{ old('motivo') }}</textarea>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Agendar cita</button>
+                </div>
+            </form>
+        @endif
+    </div>
+</details>
+
 <div class="card shadow-sm mb-3">
 <div class="card-body">
 <form method="GET" class="row g-2">

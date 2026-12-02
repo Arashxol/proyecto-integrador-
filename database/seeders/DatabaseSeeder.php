@@ -11,25 +11,22 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Usuario Administrador
-        User::create([
+        User::firstOrCreate(['email' => 'admin@dialab.com'], [
             'name' => 'Admin DIALAB',
-            'email' => 'admin@dialab.com',
             'password' => Hash::make('password123'),
             'rol' => 'Administrador',
         ]);
 
         // Usuario Recepcionista
-        User::create([
+        User::firstOrCreate(['email' => 'recepcion@dialab.com'], [
             'name' => 'Recepción Centro',
-            'email' => 'recepcion@dialab.com',
             'password' => Hash::make('password123'),
             'rol' => 'Recepcionista',
         ]);
 
         // Usuario Bioquímico
-        User::create([
+        User::firstOrCreate(['email' => 'laboratorio@dialab.com'], [
             'name' => 'Dr. Bioquímico',
-            'email' => 'laboratorio@dialab.com',
             'password' => Hash::make('password123'),
             'rol' => 'Bioquimico',
         ]);

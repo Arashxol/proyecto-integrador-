@@ -1,6 +1,10 @@
 @extends('layouts.app')
-@section('title','Resultados de {{ $paciente->nombre_completo }} - DIALAB')
-@section('top_title','Resultados - {{ $paciente->nombre_completo }}')
+@section('title')
+    Resultados de {{ $paciente->nombre_completo }} - DIALAB
+@endsection
+@section('top_title')
+    Resultados de {{ $paciente->nombre_completo }}
+@endsection
 @section('top_subtitle','Historial de laboratorio')
 
 @section('content')
@@ -26,7 +30,12 @@
 <div class="col-md-6"><div class="card shadow-sm"><div class="card-body"><strong>Email:</strong> {{ $paciente->email ?? '—' }} | <strong>Tel:</strong> {{ $paciente->telefono ?? '—' }}</div></div></div>
 </div>
 
-<h5 class="mb-3"><i class="bi bi-clipboard2-pulse"></i> Resultados de Laboratorio</h5>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h5 class="mb-0"><i class="bi bi-clipboard2-pulse"></i> Resultados de laboratorio</h5>
+    <a href="{{ route('resultados.exportar', $paciente) }}" class="btn btn-primary">
+        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Descargar PDF
+    </a>
+</div>
 
 @forelse(($grupos ?? []) as $grupoKey => $grupo)
 @php
@@ -77,7 +86,7 @@ Sin fecha
 <div class="alert alert-warning text-center py-4">No hay resultados registrados para este paciente.</div>
 @endforelse
 
-@if(($resultados ?? collect())->count() > 0)
+@if($grupos->isNotEmpty())
 <div class="card shadow-sm">
 <div class="card-body text-center py-4">
 <p class="mb-2"><strong>___________________________</strong></p>

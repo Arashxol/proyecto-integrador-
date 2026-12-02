@@ -45,7 +45,7 @@ export default function Dashboard({
             <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Pacientes</div>
+                  <p className="text-sm font-medium text-gray-600">Pacientes</p>
                   <p className="text-2xl font-bold text-gray-900">{stats?.pacientes || 0}</p>
                 </div>
                 <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
@@ -57,7 +57,7 @@ export default function Dashboard({
             <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Órdenes Pendientes</div>
+                  <p className="text-sm font-medium text-gray-600">Órdenes Pendientes</p>
                   <p className="text-2xl font-bold text-gray-900">{stats?.ordenesPendientes || 0}</p>
                 </div>
                 <div className="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600">
@@ -69,7 +69,7 @@ export default function Dashboard({
             <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">En Análisis</div>
+                  <p className="text-sm font-medium text-gray-600">En Análisis</p>
                   <p className="text-2xl font-bold text-gray-900">{stats?.muestrasEnProceso || 0}</p>
                 </div>
                 <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
@@ -81,7 +81,7 @@ export default function Dashboard({
             <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Completadas</div>
+                  <p className="text-sm font-medium text-gray-600">Completadas</p>
                   <p className="text-2xl font-bold text-gray-900">{stats?.ordenesCompletadas || 0}</p>
                 </div>
                 <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center text-green-600">
@@ -93,7 +93,7 @@ export default function Dashboard({
             <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Ingresos Pagados</div>
+                  <p className="text-sm font-medium text-gray-600">Ingresos Pagados</p>
                   <p className="text-2xl font-bold text-gray-900">Bs. {Number(stats?.ingresos || 0).toLocaleString('es-BO', { minimumFractionDigits: 2 })}</p>
                 </div>
                 <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center text-green-600">
@@ -214,7 +214,7 @@ export default function Dashboard({
                             )}
                           </div>
                         ))}
-                      ))}
+                      </div>
                     </div>
                   )}
                   {queryBusqueda && !pacienteBuscado && (
@@ -268,7 +268,6 @@ export default function Dashboard({
             </div>
           </div>
         </div>
-      </div>
     </AppLayout>
   );
 }
@@ -411,10 +410,8 @@ export default function Dashboard({
                 <div className="tab-pane fade show active" id="tomadas">
                   {todasMuestras?.filter((m) => m.estado === 'Recolectado').length > 0 ? (
                     <>
-                      {todasMuestras
-                        ?.filter((m) => m.estado === 'Recolectado')
-                        .groupBy((m) => m.orden?.codigo_orden)
-                        .map((muestras, codigo) => (
+                      {Object.entries(Object.groupBy(todasMuestras.filter((m) => m.estado === 'Recolectado'), (m) => m.orden?.codigo_orden))
+                        .map(([codigo, muestras]) => (
                           <div key={codigo} className="card shadow-sm mb-2">
                             <div className="card-header bg-light d-flex justify-content-between">
                               <strong>{codigo}</strong>
@@ -434,8 +431,7 @@ export default function Dashboard({
                               ))}
                             </ul>
                           </div>
-                        ))
-                      )}
+                        ))}
                     </>
                   ) : (
                     <p className="text-muted text-center py-4">No tienes muestras en estado Tomada.</p>
@@ -445,10 +441,8 @@ export default function Dashboard({
                 <div className="tab-pane fade" id="proceso">
                   {todasMuestras?.filter((m) => ['En Transito', 'En Analisis'].includes(m.estado)).length > 0 ? (
                     <>
-                      {todasMuestras
-                        ?.filter((m) => ['En Transito', 'En Analisis'].includes(m.estado))
-                        .groupBy((m) => m.orden?.codigo_orden)
-                        .map((muestras, codigo) => (
+                      {Object.entries(Object.groupBy(todasMuestras.filter((m) => ['En Transito', 'En Analisis'].includes(m.estado)), (m) => m.orden?.codigo_orden))
+                        .map(([codigo, muestras]) => (
                           <div key={codigo} className="card shadow-sm mb-2">
                             <div className="card-header bg-info text-white d-flex justify-content-between">
                               <strong>{codigo}</strong>
@@ -468,7 +462,8 @@ export default function Dashboard({
                               ))}
                             </ul>
                           </div>
-                        ))
+                        ))}
+                      </>
                       ) : (
                         <p className="text-muted text-center py-3">No tienes análisis en proceso.</p>
                       )}
@@ -481,10 +476,8 @@ export default function Dashboard({
                           <h6 className="mb-0">Resultados listos ({todasMuestras.filter((m) => m.resultado?.estado === 'Validado').length})</h6>
                           <small className="text-muted">Resultados validados por el laboratorio</small>
                         </div>
-                        {todasMuestras
-                          ?.filter((m) => m.resultado?.estado === 'Validado')
-                          .groupBy((m) => m.orden?.codigo_orden)
-                          .map((muestras, codigo) => (
+                        {Object.entries(Object.groupBy(todasMuestras.filter((m) => m.resultado?.estado === 'Validado'), (m) => m.orden?.codigo_orden))
+                          .map(([codigo, muestras]) => (
                             <div key={codigo} className="card shadow-sm mb-3 border-success">
                               <div className="card-header bg-light d-flex justify-content-between align-items-center">
                                 <strong>Orden {codigo}</strong>
@@ -521,8 +514,7 @@ export default function Dashboard({
                                 ))}
                               </ul>
                             </div>
-                          ))
-                        )}
+                          ))}
                     </>
                   ) : (
                     <p className="text-muted text-center py-4">Aún no tienes resultados validados.</p>
@@ -593,11 +585,13 @@ export default function Dashboard({
                                 {muestra.tipo_muestra} | {muestra.codigo_muestra} | {muestra.estado}
                               </small>
                               {muestra.resultado?.estado === 'Validado' && (
+                                <>
                                 <br />
                                 <small>
                                   Resultado: <strong className="text-success">{muestra.resultado.resultado}</strong>{' '}
                                                 | Ref: {muestra.resultado.valores_referencia}
                                 </small>
+                                </>
                               )}
                             </div>
                             <span className="badge bg-light text-dark border">

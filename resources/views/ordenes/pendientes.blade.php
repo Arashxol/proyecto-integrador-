@@ -4,8 +4,33 @@
 @section('top_subtitle','Lista de trabajo del laboratorio')
 
 @section('content')
+<form method="GET" action="{{ route('ordenes.pendientes') }}" class="card card-body shadow-sm mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+            <label class="form-label" for="orden-buscar">Buscar orden</label>
+            <input id="orden-buscar" name="buscar" value="{{ $filtros['buscar'] ?? '' }}" class="form-control" placeholder="Código, paciente, CI o análisis" maxlength="150">
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="orden-estado">Estado</label>
+            <select id="orden-estado" name="estado" class="form-select">
+                <option value="">Todos</option>
+                @foreach($estados as $estado)
+                    <option @selected(($filtros['estado'] ?? '') === $estado)>{{ $estado }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-6 col-lg-2">
+            <label class="form-label" for="orden-fecha">Fecha de solicitud</label>
+            <input id="orden-fecha" type="date" name="fecha" value="{{ $filtros['fecha'] ?? '' }}" class="form-control">
+        </div>
+        <div class="col-12 col-lg-3 d-flex gap-2">
+            <button class="btn btn-primary">Filtrar</button>
+            <a class="btn btn-outline-secondary" href="{{ route('ordenes.pendientes') }}">Limpiar</a>
+        </div>
+    </div>
+</form>
 <div class="card shadow-sm">
-<div class="card-header bg-white d-flex justify-content-between"><span><i class="bi bi-clipboard2-pulse"></i> Lista de trabajo</span><span class="badge bg-primary">{{ $ordenesPendientes->count() }} pendientes</span></div>
+<div class="card-header bg-white d-flex justify-content-between"><span><i class="bi bi-clipboard2-pulse"></i> Lista de trabajo</span><span class="badge bg-primary">{{ $ordenesPendientes->total() }} órdenes</span></div>
 <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Orden</th><th>Paciente</th><th>Exámenes</th><th>Fecha</th><th class="text-center">Acción</th></tr></thead><tbody>
 @forelse($ordenesPendientes as $orden)
 <tr><td class="fw-semibold">{{ $orden->codigo_orden }}</td><td>{{ $orden->paciente->nombre_completo }}<br><small class="text-muted">CI: {{ $orden->paciente->ci }}</small></td><td>@foreach($orden->muestras as $muestra)<span class="badge bg-secondary mb-1">{{ $muestra->tipoAnalisis->nombre }}</span> @endforeach</td><td>{{ \Carbon\Carbon::parse($orden->fecha_solicitud)->format('d/m/Y') }}</td><td class="text-center"><button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalOrden{{ $orden->id }}"><i class="bi bi-pencil"></i> Resultados</button></td></tr>
@@ -26,7 +51,10 @@
 <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-success">Guardar y Completar</button></div>
 </form>
 </div></div></div>
-@empty<tr><td colspan="5" class="text-center py-4 text-muted">No hay órdenes pendientes.</td></tr>@endforelse
+@empty<tr><td colspan="5" class="text-center py-4 text-muted">No se encontraron órdenes pendientes con estos filtros.</td></tr>@endforelse
 </tbody></table></div>
+@if($ordenesPendientes->hasPages())
+    <div class="card-footer">{{ $ordenesPendientes->onEachSide(1)->links() }}</div>
+@endif
 </div>
 @endsection

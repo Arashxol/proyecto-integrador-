@@ -12,6 +12,8 @@
   <div class="col-12 col-lg-4"><div class="card shadow-sm h-100 bg-success text-white"><div class="card-body text-center"><div class="small opacity-75">Ingresos Pagados</div><h3 class="mb-0">Bs. {{ number_format($stats['ingresos'],2) }}</h3></div></div></div>
 </div>
 
+@include('dashboards.actividad-semanal')
+
 <div class="row g-4">
   <div class="col-lg-8">
     <div class="card shadow-sm mb-4">

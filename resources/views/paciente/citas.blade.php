@@ -21,10 +21,34 @@
 <div class="card shadow-sm mt-3"><div class="card-body"><h6>{{ $paciente->nombre_completo }}</h6><small class="text-muted">CI: {{ $paciente->ci }} | {{ $paciente->email }}</small></div></div>
 </div>
 <div class="col-lg-8">
+<form method="GET" action="{{ route('paciente.citas.index') }}" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-4">
+            <label for="mis-citas-fecha" class="form-label">Fecha de la cita</label>
+            <input id="mis-citas-fecha" type="date" name="fecha" value="{{ $filtros['fecha'] ?? '' }}" class="form-control">
+        </div>
+        <div class="col-6 col-md-4">
+            <label for="mis-citas-estado" class="form-label">Estado</label>
+            <select id="mis-citas-estado" name="estado" class="form-select">
+                <option value="">Todos</option>
+                @foreach(['Pendiente', 'Confirmada', 'Cancelada', 'Completada'] as $estado)
+                    <option @selected(($filtros['estado'] ?? '') === $estado)>{{ $estado }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-12 col-md-4 d-flex gap-2">
+            <button class="btn btn-primary">Filtrar</button>
+            <a href="{{ route('paciente.citas.index') }}" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    </div>
+</form>
 <div class="card shadow-sm"><div class="card-header bg-white d-flex justify-content-between"><span>Mis citas ({{ $citas->count() }})</span><span class="badge bg-secondary">Pendiente = por confirmar</span></div><div class="table-responsive"><table class="table table-hover mb-0 align-middle"><thead class="table-light"><tr><th>Fecha/Hora</th><th>Tipo</th><th>Estado</th><th>Motivo</th><th></th></tr></thead><tbody>
 @forelse($citas as $c)<tr><td>{{ \Carbon\Carbon::parse($c->fecha)->format('d/m/Y') }}<br><small>{{ \Carbon\Carbon::parse($c->hora)->format('H:i') }}</small></td><td>{{ $c->tipo }}</td><td><span class="badge bg-{{ $c->estado==='Confirmada'?'success':($c->estado==='Pendiente'?'warning':'secondary') }}">{{ $c->estado }}</span></td><td><small>{{ $c->motivo ?? '-' }}</small></td><td>@if($c->estado==='Pendiente')<form action="{{ route('paciente.citas.cancelar', $c->id) }}" method="POST" onsubmit="return confirm('¿Cancelar?')">@csrf<button class="btn btn-sm btn-outline-danger">Cancelar</button></form>@endif</td></tr>
-@empty<tr><td colspan="5" class="text-center py-4 text-muted">Aún no tienes citas.</td></tr>@endforelse
+@empty<tr><td colspan="5" class="text-center py-4 text-muted">No se encontraron citas.</td></tr>@endforelse
 </tbody></table></div></div>
+@if($citas->hasPages())
+    <div class="mt-3">{{ $citas->onEachSide(1)->links() }}</div>
+@endif
 </div>
 </div>
 @endif

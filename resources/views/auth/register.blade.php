@@ -1,57 +1,29 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Pacientes - DIALAB</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light d-flex align-items-center justify-content-center" style="height: 100vh;">
+@extends('layouts.auth')
+@section('title', 'Crear cuenta de paciente')
+@section('description', 'Regístrate para consultar tus resultados y gestionar citas.')
 
-    <div class="card shadow-sm" style="width: 100%; max-width: 450px;">
-        <div class="card-body p-4">
-            <div class="text-center mb-4">
-                <h4 class="text-success">Portal del Paciente</h4>
-                <p class="text-muted">Crea tu cuenta para consultar tus resultados</p>
-            </div>
-
-            @if ($errors->any())
-                <div class="alert alert-danger p-2">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <form action="{{ route('register') }}" method="POST">
-                @csrf
-                <div class="mb-3">
-                    <label class="form-label">Nombre Completo</label>
-                    <input type="text" name="name" class="form-control" value="{{ old('name') }}" required autofocus>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Correo Electrónico</label>
-                    <input type="email" name="email" class="form-control" value="{{ old('email') }}" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Contraseña</label>
-                    <input type="password" name="password" class="form-control" required>
-                </div>
-                <div class="mb-4">
-                    <label class="form-label">Confirmar Contraseña</label>
-                    <input type="password" name="password_confirmation" class="form-control" required>
-                </div>
-                
-                <button type="submit" class="btn btn-success w-100 mb-3">Registrarme</button>
-                
-                <div class="text-center">
-                    <a href="{{ route('login') }}" class="text-decoration-none">¿Ya tienes cuenta? Inicia sesión aquí</a>
-                </div>
-            </form>
+@section('form')
+    <form action="{{ route('register') }}" method="POST">
+        @csrf
+        <div class="mb-3">
+            <label class="form-label" for="name">Nombre completo</label>
+            <input id="name" type="text" name="name" class="form-control" value="{{ old('name') }}" autocomplete="name" required autofocus>
         </div>
-    </div>
-
-</body>
-</html>
+        <div class="mb-3">
+            <label class="form-label" for="email">Correo electrónico</label>
+            <input id="email" type="email" name="email" class="form-control" value="{{ old('email') }}" autocomplete="email" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="password">Contraseña</label>
+            <input id="password" type="password" name="password" class="form-control" autocomplete="new-password" required>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" for="password-confirmation">Confirmar contraseña</label>
+            <input id="password-confirmation" type="password" name="password_confirmation" class="form-control" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2">Crear cuenta</button>
+        <div class="text-center mt-3">
+            <a href="{{ route('login') }}">Volver al inicio de sesión</a>
+        </div>
+    </form>
+@endsection

@@ -3,59 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title','DIALAB LIS')</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-<style>
-:root{ --sidebar-w:260px; }
-body{ background:#f1f3f6; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-.sidebar{
-  position:fixed; inset:0 auto 0 0; width:var(--sidebar-w); background:#0f172a; color:#e2e8f0;
-  display:flex; flex-direction:column; z-index:1040; overflow-y:auto;
-}
-.sidebar-brand{
-  padding:18px 18px; border-bottom:1px solid rgba(255,255,255,.08);
-  display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px;
-}
-.sidebar-brand .logo{
-  width:38px; height:38px; border-radius:10px; background:#22c55e; display:grid; place-items:center; color:#0f172a; font-weight:800;
-}
-.nav-section{ padding:14px 12px 6px; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; }
-.sidebar .nav-link{
-  color:#cbd5e1; border-radius:10px; padding:9px 12px; margin:2px 8px; display:flex; align-items:center; gap:10px; font-size:.92rem;
-}
-.sidebar .nav-link:hover{ background:rgba(255,255,255,.07); color:#fff; }
-.sidebar .nav-link.active{ background:#1d4ed8; color:#fff; }
-.sidebar-footer{ margin-top:auto; padding:12px; border-top:1px solid rgba(255,255,255,.08); }
-.content{ margin-left:var(--sidebar-w); min-height:100vh; }
-.topbar{
-  background:#fff; border-bottom:1px solid #e2e8f0; padding:12px 20px; position:sticky; top:0; z-index:1020;
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-}
-@media(max-width: 991px){
-  .sidebar{ transform:translateX(-100%); transition:.25s; }
-  .sidebar.open{ transform:none; }
-  .content{ margin-left:0; }
-}
-.badge-role{ background:#e2e8f0; color:#0f172a; }
-.card{ border:0; border-radius:14px; }
-.card-header{ border-radius:14px 14px 0 0 !important; }
-</style>
+<link href="{{ asset('css/dialab.css') }}" rel="stylesheet">
 @stack('head')
 </head>
-<body>
+<body class="dialab-shell">
 <!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
-    <div class="logo">Dx</div>
+    <span class="dialab-mark" aria-hidden="true"><i class="bi bi-activity"></i></span>
     <div>
       <div style="line-height:1">DIALAB</div>
-      <small style="opacity:.7; font-weight:500">LIS • Laboratorio Clínico</small>
+      <small class="brand-caption">Laboratorio Clínico</small>
     </div>
   </div>
 
   <div class="px-2 py-2">
-    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-speedometer2"></i> Panel principal</a>
   </div>
 
   @if(in_array(auth()->user()->rol, ['Administrador']))
@@ -69,36 +36,31 @@ body{ background:#f1f3f6; font-family: system-ui, -apple-system, Segoe UI, Robot
   @if(in_array(auth()->user()->rol, ['Administrador','Recepcionista','Bioquimico']))
   <div class="nav-section">Recepción</div>
   <a href="{{ route('pacientes.crear') }}" class="nav-link {{ request()->routeIs('pacientes.crear') ? 'active' : '' }}"><i class="bi bi-person-plus"></i> Registrar Paciente</a>
+  @if(in_array(auth()->user()->rol, ['Administrador','Recepcionista']))
   <a href="{{ route('citas.index') }}" class="nav-link {{ request()->routeIs('citas.*') ? 'active' : '' }}"><i class="bi bi-calendar-event"></i> Citas</a>
   @endif
+  @endif
 
+  @if(in_array(auth()->user()->rol, ['Administrador','Recepcionista','Bioquimico']))
   <div class="nav-section">Laboratorio</div>
   <a href="{{ route('muestras.index') }}" class="nav-link {{ request()->routeIs('muestras.*') ? 'active' : '' }}"><i class="bi bi-droplet"></i> Muestras</a>
   <a href="{{ route('ordenes.pendientes') }}" class="nav-link {{ request()->routeIs('ordenes.pendientes') ? 'active' : '' }}"><i class="bi bi-clipboard2-pulse"></i> Órdenes Pendientes</a>
-  <a href="{{ route('resultados.index') }}" class="nav-link {{ request()->routeIs('resultados.index') ? 'active' : '' }}"><i class="bi bi-clipboard-check"></i> Resultados</a>
+  <a href="{{ route('resultados.index') }}" class="nav-link {{ request()->routeIs('resultados.*') ? 'active' : '' }}"><i class="bi bi-clipboard-check"></i> Resultados</a>
 
-  @if(in_array(auth()->user()->rol, ['Administrador','Recepcionista','Bioquimico']))
   <div class="nav-section">Reportes</div>
   <a href="{{ route('laboratorio.reportes') }}" class="nav-link {{ request()->routeIs('laboratorio.reportes') ? 'active' : '' }}"><i class="bi bi-graph-up"></i> Reportes</a>
-  <div class="nav-section">Calidad (QA)</div>
-  <a href="{{ route('qa.index') }}" class="nav-link {{ request()->routeIs('qa.index') ? 'active' : '' }}"><i class="bi bi-bug"></i> Pruebas QA</a>
-  <a href="{{ route('qa.anomalias') }}" class="nav-link {{ request()->routeIs('qa.anomalias*') ? 'active' : '' }}"><i class="bi bi-activity"></i> Anomalías QA</a>
-  @if(in_array(auth()->user()->rol, ['Administrador','Bioquimico']))
-  <a href="{{ route('ml.index') }}" class="nav-link {{ request()->routeIs('ml.*') ? 'active' : '' }}"><i class="bi bi-robot"></i> ML · Anomalías</a>
   @endif
+
+  @if(in_array(auth()->user()->rol, ['Administrador','Bioquimico']))
+  <div class="nav-section">Análisis</div>
+  <a href="{{ route('deteccion.index') }}" class="nav-link {{ request()->routeIs('deteccion.*') ? 'active' : '' }}"><i class="bi bi-clipboard-data"></i> Detección de análisis</a>
+  <a href="{{ route('ml.index') }}" class="nav-link {{ request()->routeIs('ml.*') ? 'active' : '' }}"><i class="bi bi-robot"></i> ML · Anomalías</a>
   @endif
 
   @if(auth()->user()->rol==='Paciente')
   <div class="nav-section">Paciente</div>
   <a href="{{ route('paciente.citas.index') }}" class="nav-link {{ request()->routeIs('paciente.citas.*') ? 'active' : '' }}"><i class="bi bi-calendar-check"></i> Mis Citas</a>
   <a href="{{ route('dashboard') }}#resultados" class="nav-link"><i class="bi bi-file-earmark-medical"></i> Mis Resultados</a>
-  @endif
-
-  @if(in_array(auth()->user()->rol, ['Administrador','Bioquimico']))
-  <div class="nav-section">QA & Testing</div>
-  <a href="{{ route('qa.index') }}" class="nav-link {{ request()->routeIs('qa.*') ? 'active' : '' }}">
-    <i class="bi bi-bug"></i> Test Runner
-  </a>
   @endif
 
   <div class="sidebar-footer">
@@ -113,33 +75,69 @@ body{ background:#f1f3f6; font-family: system-ui, -apple-system, Segoe UI, Robot
     <form action="{{ route('logout') }}" method="POST" class="mt-3">@csrf<button class="btn btn-outline-light btn-sm w-100"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button></form>
   </div>
 </aside>
+<button type="button" id="sidebar-scrim" class="sidebar-scrim" aria-label="Cerrar navegación" tabindex="-1" hidden></button>
 
 <!-- Content -->
-<div class="content">
+<div class="dialab-content">
   <div class="topbar">
     <div class="d-flex align-items-center gap-2">
-      <button class="btn btn-outline-secondary d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
+      <button type="button" id="sidebar-toggle" class="btn btn-outline-secondary d-lg-none" aria-label="Abrir navegación" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button>
       <div>
-        <div style="font-weight:700">@yield('top_title','Panel')</div>
-        <small class="text-muted">@yield('top_subtitle','Sistema de Información de Laboratorio')</small>
+        <p class="topbar-title">@yield('top_title', 'Panel principal')</p>
+        <div class="topbar-subtitle">@yield('top_subtitle', 'Sistema de Información de Laboratorio')</div>
       </div>
     </div>
-    <div class="d-flex align-items-center gap-2">
-      <span class="d-none d-md-inline text-muted small">{{ now()->format('d/m/Y H:i') }}</span>
-      <span class="badge bg-success d-none d-md-inline">● En línea</span>
+    <div class="module-finder" hidden>
+      <button type="button" class="btn btn-outline-secondary" aria-label="Buscar módulos" aria-expanded="false" aria-controls="module-finder-panel">
+        <i class="bi bi-search" aria-hidden="true"></i><span class="d-none d-md-inline ms-2">Buscar módulos</span>
+      </button>
+      <div id="module-finder-panel" class="module-finder-panel" hidden></div>
     </div>
   </div>
 
-  <div class="p-3 p-md-4">
+  <main class="dialab-main">
     @if(session('success'))<div class="alert alert-success alert-dismissible fade show shadow-sm">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>@endif
     @if(session('ci_duplicado'))<div class="alert alert-warning alert-dismissible fade show border-warning shadow-sm"><strong>⚠️ CI Duplicado:</strong> {{ session('ci_duplicado') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>@endif
     @if($errors->any())<div class="alert alert-danger shadow-sm"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
     <div id="ciAlert" class="alert alert-warning alert-dismissible fade show d-none shadow-sm"><strong>⚠️ Atención:</strong> <span id="ciAlertMsg"></span><button type="button" class="btn-close" onclick="document.getElementById('ciAlert').classList.add('d-none')"></button></div>
     @yield('content')
-  </div>
+  </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(() => {
+  const sidebar = document.getElementById('sidebar');
+  const toggle = document.getElementById('sidebar-toggle');
+  const scrim = document.getElementById('sidebar-scrim');
+  const narrow = window.matchMedia('(max-width: 991.98px)');
+
+  function setOpen(open, restoreFocus = false) {
+    sidebar.classList.toggle('open', open);
+    scrim.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar navegación' : 'Abrir navegación');
+    if (open) sidebar.querySelector('a')?.focus();
+    if (restoreFocus) toggle.focus();
+  }
+
+  toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
+  scrim.addEventListener('click', () => setOpen(false, true));
+  narrow.addEventListener('change', () => setOpen(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && sidebar.classList.contains('open')) setOpen(false, true);
+  });
+})();
+</script>
+@php
+  $moduleFinder = 'resources/js/module-finder.jsx';
+  $manifest = public_path('build/manifest.json');
+  $assets = is_file($manifest) ? json_decode(file_get_contents($manifest), true) : [];
+@endphp
+@if (is_file(public_path('hot')) || isset($assets[$moduleFinder]))
+  @viteReactRefresh
+  @vite($moduleFinder)
+@endif
 @stack('scripts')
 </body>
 </html>

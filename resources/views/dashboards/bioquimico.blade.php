@@ -4,6 +4,18 @@
 @section('top_subtitle','Gestión de muestras y validación')
 
 @section('content')
+<section class="row g-3 mb-4" aria-label="Indicadores del laboratorio">
+  @foreach ($indicadores as $etiqueta => $cantidad)
+    <div class="col-sm-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <div class="text-muted">{{ $etiqueta }}</div>
+          <div class="fs-3 fw-bold text-primary">{{ number_format($cantidad, 0, ',', '.') }}</div>
+        </div>
+      </div>
+    </div>
+  @endforeach
+</section>
 <div class="card shadow-sm border-0">
   <div class="card-header bg-white d-flex justify-content-between align-items-center">
     <span class="fw-semibold"><i class="bi bi-droplet"></i> Muestras Pendientes</span>

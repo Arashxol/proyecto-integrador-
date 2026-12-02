@@ -60,74 +60,44 @@ class ResultadosController extends Controller
     public function paciente($id)
     {
         $paciente = Paciente::findOrFail($id);
+        $grupos = $this->resultadosAgrupados($paciente);
 
-        $resultados = Resultado::with(['muestra.orden', 'muestra.tipoAnalisis', 'bioquimico'])
-            ->whereHas('muestra.orden', function($q) use ($id) {
-                $q->where('paciente_id', $id);
-            })
-            ->get()
-            ->filter(function($r) {
-                return $r->muestra && $r->muestra->orden && $r->muestra->tipoAnalisis;
-            });
-
-        // Agrupar por fecha de solicitud + hora de recolección
-        $grupos = $resultados->groupBy(function($r) {
-            $fecha = $r->muestra->orden->fecha_solicitud ?? 'sin-fecha';
-            $hora = $r->muestra->fecha_recoleccion
-                ? Carbon::parse($r->muestra->fecha_recoleccion)->format('H:i')
-                : 'sin-hora';
-            return $fecha . '|' . $hora;
-        })->sortBy(function($grupo, $key) {
-            return $key;
-        });
-
-        return view('resultados.paciente', compact('paciente', 'resultados', 'grupos'));
+        return view('resultados.paciente', compact('paciente', 'grupos'));
     }
 
     public function exportar($id)
     {
         $paciente = Paciente::findOrFail($id);
+        $grupos = $this->resultadosAgrupados($paciente);
+        $emision = now();
+        $folio = sprintf('RES-%05d-%s', $paciente->id, $emision->format('Ymd'));
+        $filename = sprintf('resultados-%d-%s.pdf', $paciente->id, $emision->format('Ymd-His'));
 
-        $resultados = Resultado::with(['muestra.orden', 'muestra.tipoAnalisis', 'bioquimico'])
-            ->whereHas('muestra.orden', function($q) use ($id) {
-                $q->where('paciente_id', $id);
-            })
-            ->get()
-            ->filter(function($r) {
-                return $r->muestra && $r->muestra->orden && $r->muestra->tipoAnalisis;
-            });
-
-        $grupos = $resultados->groupBy(function($r) {
-            $fecha = $r->muestra->orden->fecha_solicitud ?? 'sin-fecha';
-            $hora = $r->muestra->fecha_recoleccion
-                ? Carbon::parse($r->muestra->fecha_recoleccion)->format('H:i')
-                : 'sin-hora';
-            return $fecha . '|' . $hora;
-        })->sortBy(function($grupo, $key) {
-            return $key;
-        });
-
-        // Generar PDF profesional tipo factura
+        $html = view('resultados.exportar', compact('paciente', 'grupos', 'emision', 'folio'))->render();
         $pdf = new PDFGenerator();
 
-        // Cabecera tipo factura
-        $pdf->headerFactura(
-            'RESULTADOS DE LABORATORIO',
-            'INFORME CLINICO',
-            'RES-' . str_pad($paciente->id, 5, '0', STR_PAD_LEFT) . '-' . date('Ymd'),
-            now()->format('d/m/Y H:i')
-        );
+        return response($pdf->render($html), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
 
-        // Informacion del paciente
-        $pdf->infoPaciente($paciente);
+    private function resultadosAgrupados(Paciente $paciente)
+    {
+        return Resultado::with(['muestra.orden', 'muestra.tipoAnalisis', 'bioquimico'])
+            ->whereHas('muestra.orden', fn ($query) => $query->where('paciente_id', $paciente->id))
+            ->orderBy('id')
+            ->get()
+            ->filter(fn ($resultado) => $resultado->muestra?->orden && $resultado->muestra->tipoAnalisis)
+            ->groupBy(function ($resultado) {
+                $fecha = $resultado->muestra->orden->fecha_solicitud ?? 'sin-fecha';
+                $hora = $resultado->muestra->fecha_recoleccion
+                    ? Carbon::parse($resultado->muestra->fecha_recoleccion)->format('H:i')
+                    : 'sin-hora';
 
-        // Tabla de resultados agrupados
-        $pdf->tablaResultados($grupos);
-
-        // Firma
-        $pdf->firma();
-
-        $filename = 'resultados_' . $paciente->ci . '_' . date('Ymd_His') . '.pdf';
-        $pdf->output($filename, true);
+                return $fecha.'|'.$hora;
+            })
+            ->sortKeys();
     }
 }

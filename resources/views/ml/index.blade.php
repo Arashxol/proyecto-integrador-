@@ -143,6 +143,27 @@
           <span class="badge bg-success">Normal</span>
         </div>
       </div>
+      <form method="GET" action="{{ route('ml.index') }}" class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md-5">
+            <label for="ml-buscar" class="form-label">Buscar resultado evaluado</label>
+            <input id="ml-buscar" name="buscar" value="{{ $filtros['buscar'] ?? '' }}" class="form-control" placeholder="Examen o ID de resultado" maxlength="150">
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="ml-veredicto" class="form-label">Veredicto</label>
+            <select id="ml-veredicto" name="veredicto" class="form-select">
+              <option value="">Todos</option>
+              @foreach(['modelo' => 'Anomalía ML', 'regla' => 'Fuera de rango', 'normal' => 'Normal'] as $valor => $etiqueta)
+                <option value="{{ $valor }}" @selected(($filtros['veredicto'] ?? '') === $valor)>{{ $etiqueta }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="col-12 col-md-3 d-flex gap-2">
+            <button class="btn btn-primary">Filtrar</button>
+            <a href="{{ route('ml.index') }}" class="btn btn-outline-secondary">Limpiar</a>
+          </div>
+        </div>
+      </form>
       <div class="table-responsive">
         <table class="table table-sm table-hover align-middle mb-0">
           <thead class="table-light">
@@ -158,7 +179,7 @@
             </tr>
           </thead>
           <tbody>
-            @forelse ($registros as $r)
+            @forelse ($resultadosFiltrados as $r)
               <tr class="{{ ($r['origen'] ?? '') === 'modelo' ? 'table-danger' : (($r['origen'] ?? '') === 'regla' ? 'table-warning' : '') }}">
                 <td class="fw-semibold">{{ $r['resultado_id'] }}</td>
                 <td class="small">{{ $r['edad'] ?? '—' }} años · {{ $r['sexo'] ?: '—' }}</td>
@@ -180,7 +201,7 @@
                 </td>
               </tr>
             @empty
-              <tr><td colspan="8" class="text-center text-muted py-4">Sin registros en el reporte.</td></tr>
+              <tr><td colspan="8" class="text-center text-muted py-4">No se encontraron resultados evaluados.</td></tr>
             @endforelse
           </tbody>
         </table>

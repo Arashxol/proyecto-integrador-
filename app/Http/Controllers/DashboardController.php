@@ -8,6 +8,8 @@ use App\Models\TipoAnalisis;
 use App\Models\Muestra;
 use App\Models\Pago;
 use App\Models\AuditoriaLog;
+use App\Models\Cita;
+use App\Models\Resultado;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -45,11 +47,11 @@ class DashboardController extends Controller
                 }
             }
 
-            return view('dashboard', compact(
+            return view('dashboards.admin', compact(
                 'stats', 'usuarios', 'ordenes', 'logs',
                 'examenesDisponibles', 'queryBusqueda',
                 'pacienteBuscado', 'historialOrdenes'
-            ));
+            ) + ['actividadSemanal' => $this->actividadSemanal()]);
         }
 
         // 1b. Lógica para Recepción
@@ -78,11 +80,11 @@ class DashboardController extends Controller
                 }
             }
 
-            return view('dashboard', array_merge(compact(
+            return view('dashboards.recepcion', array_merge(compact(
                 'pacientes', 'ordenesPendientes', 'muestrasEnProceso',
                 'ordenes', 'examenesDisponibles', 'queryBusqueda',
                 'pacienteBuscado', 'historialOrdenes'
-            ), ['userRole' => 'recepcionista']));
+            ), ['actividadSemanal' => $this->actividadSemanal()]));
         }
 
         // 2. Lógica para el Bioquímico
@@ -93,9 +95,15 @@ class DashboardController extends Controller
                 ->orderBy('fecha_recoleccion', 'asc')
                 ->get();
 
-            return view('dashboard', array_merge(compact(
-                'muestrasPendientes'
-            ), ['userRole' => 'bioquimico']));
+            $indicadores = [
+                'Recolectadas' => $muestrasPendientes->where('estado', 'Recolectado')->count(),
+                'En análisis' => $muestrasPendientes->where('estado', 'En Analisis')->count(),
+                'Resultados validados hoy' => Resultado::where('estado', 'Validado')
+                    ->whereBetween('fecha_validacion', [today(), today()->endOfDay()])
+                    ->count(),
+            ];
+
+            return view('dashboards.bioquimico', compact('muestrasPendientes', 'indicadores'));
         }
 
         // 3. Lógica para el Paciente
@@ -129,5 +137,29 @@ class DashboardController extends Controller
         // Por seguridad, si el rol no coincide, cerramos sesión
         Auth::logout();
         return redirect('/login');
+    }
+
+    private function actividadSemanal(): array
+    {
+        $hoy = today();
+        $inicio = $hoy->copy()->subDays(6);
+        $ordenesPorDia = OrdenAnalisis::query()
+            ->whereBetween('fecha_solicitud', [$inicio->toDateString(), $hoy->toDateString()])
+            ->selectRaw('fecha_solicitud, COUNT(*) AS total')
+            ->groupBy('fecha_solicitud')
+            ->pluck('total', 'fecha_solicitud');
+
+        $dias = [];
+        for ($dia = $inicio; $dia->lte($hoy); $dia->addDay()) {
+            $dias[$dia->format('d/m')] = (int) ($ordenesPorDia[$dia->toDateString()] ?? 0);
+        }
+
+        return [
+            'dias' => $dias,
+            'ordenesHoy' => $dias[$hoy->format('d/m')],
+            'citasHoy' => Cita::where('fecha', $hoy->toDateString())
+                ->whereIn('estado', ['Pendiente', 'Confirmada'])
+                ->count(),
+        ];
     }
 }

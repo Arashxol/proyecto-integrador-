@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Dashboard, Users, Shield, Calendar, ClipboardList, BarChart, LogOut, Menu, X, ChevronDown } from 'lucide-react';
+import { LayoutDashboard as Dashboard, Users, Shield, Calendar, ClipboardList, BarChart, LogOut, Menu, X, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 export default function AppLayout({ children, header }) {
@@ -69,10 +69,10 @@ export default function AppLayout({ children, header }) {
                     <item.icon className="w-5 h-5" />
                   </div>
                   <span className={isActive ? 'font-semibold' : 'font-normal'}>{item.name}</span>
-                </div>
-              </a>
-            );
-          })}
+                </Link>
+              );
+            })}
+          </nav>
           <div className="mt-auto p-4 border-t border-gray-100">
             <div className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg">
               <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xs">
@@ -99,7 +99,7 @@ export default function AppLayout({ children, header }) {
               <button className="lg:hidden p-2 rounded-md text-gray-400 hover:text-gray-700" onClick={() => setSidebarOpen(true)}>
                 <Menu className="w-5 h-5" />
               </button>
-              <h1 className="text-xl font-bold text-gray-800">{header ?? 'DIALAB'}</div>
+              <h1 className="text-xl font-bold text-gray-800">{header ?? 'DIALAB'}</h1>
             </div>
 
             <div className="flex items-center gap-4">

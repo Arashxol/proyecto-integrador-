@@ -19,6 +19,8 @@ class PacienteController extends Controller
     public function create()
     {
         $categorias = TipoAnalisis::where('activo', true)
+            ->orderBy('categoria')
+            ->orderBy('nombre')
             ->get()
             ->groupBy('categoria');
         return view('pacientes.crear', compact('categorias'));

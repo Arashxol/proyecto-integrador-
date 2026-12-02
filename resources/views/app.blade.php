@@ -7,7 +7,8 @@
 
         <title>{{ config('app.name') }}</title>
 
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/app.css', 'resources/js/app.jsx'])
+        <link href="{{ asset('css/dialab.css') }}" rel="stylesheet">
     </head>
     <body class="bg-gray-50 font-sans antialiased">
         <div id="app"></div>

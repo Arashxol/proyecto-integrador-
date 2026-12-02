@@ -16,17 +16,33 @@ class MLAnomaliasController extends Controller
     private const SCRIPT = 'python_busqueda/deteccion_anomalias_ml.py';
     private const SALIDA = 'ml';
 
-    public function index()
+    public function index(Request $request)
     {
         $this->autorizar();
 
         $reporte = $this->leerReporte();
         $generado = $reporte['generado_en'] ?? null;
+        $filtros = $request->validate([
+            'buscar' => ['nullable', 'string', 'max:150'],
+            'veredicto' => ['nullable', 'in:modelo,regla,normal'],
+        ]);
+        $buscar = $filtros['buscar'] ?? '';
+        $veredicto = $filtros['veredicto'] ?? '';
+        $resultadosFiltrados = collect($reporte['registros'] ?? [])->filter(function ($registro) use ($buscar, $veredicto) {
+            $origen = $registro['origen'] ?? '';
+            $estado = in_array($origen, ['modelo', 'regla'], true) ? $origen : 'normal';
+            $coincide = $buscar === '' || mb_stripos($registro['examen'] ?? '', $buscar) !== false
+                || str_contains((string) ($registro['resultado_id'] ?? ''), $buscar);
+
+            return $coincide && ($veredicto === '' || $veredicto === $estado);
+        });
 
         return view('ml.index', [
             'reporte' => $reporte,
             'generado' => $generado,
             'rutaScript' => self::SCRIPT,
+            'filtros' => $filtros,
+            'resultadosFiltrados' => $resultadosFiltrados,
         ]);
     }
 

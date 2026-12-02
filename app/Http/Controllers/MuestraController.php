@@ -25,6 +25,7 @@ class MuestraController extends Controller
             $query->where(function($w) use ($q) {
                 $w->where('codigo_muestra', 'LIKE', "%$q%")
                   ->orWhereHas('orden', fn($o) => $o->where('codigo_orden', 'LIKE', "%$q%"))
+                  ->orWhereHas('tipoAnalisis', fn ($analisis) => $analisis->where('nombre', 'like', "%$q%"))
                   ->orWhereHas('orden.paciente', fn($p) => $p->where('ci', 'LIKE', "%$q%")->orWhere('nombre_completo', 'LIKE', "%$q%"));
             });
         }

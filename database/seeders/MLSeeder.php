@@ -9,6 +9,7 @@ use App\Models\Muestra;
 use App\Models\Resultado;
 use App\Models\TipoAnalisis;
 use App\Models\Pago;
+use App\Models\User;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
@@ -16,6 +17,10 @@ class MLSeeder extends Seeder
 {
     public function run(): void
     {
+        $bioquimicoId = User::where('email', 'laboratorio@dialab.com')
+            ->where('rol', 'Bioquimico')
+            ->value('id');
+
         $pacientes = Paciente::all();
         $tipos = TipoAnalisis::all();
 
@@ -28,7 +33,7 @@ class MLSeeder extends Seeder
 
         // Limpiar previos
         Resultado::whereIn('muestra_id', function($q) {
-            $q->from('muestras')->whereRaw("codigo_muestra LIKE 'ML-%'");
+            $q->select('id')->from('muestras')->whereRaw("codigo_muestra LIKE 'ML-%'");
         })->delete();
         Muestra::where('codigo_muestra', 'LIKE', 'ML-%')->delete();
         OrdenAnalisis::where('codigo_orden', 'LIKE', 'ML-%')->delete();
@@ -75,7 +80,7 @@ class MLSeeder extends Seeder
                     'estado' => 'Resultado Listo',
                     'fecha_recoleccion' => $fechaSolicitud->copy()->addHours(rand(1, 5)),
                     'fecha_analisis' => $fechaSolicitud->copy()->addHours(rand(6, 20)),
-                    'tecnico_asignado_id' => 3,
+                    'tecnico_asignado_id' => $bioquimicoId,
                 ]);
 
                 // 90% normales, 10% anómalos
@@ -86,8 +91,8 @@ class MLSeeder extends Seeder
                     'muestra_id' => $muestra->id,
                     'resultado' => $resultadoTexto,
                     'valores_referencia' => $examen->valores_referencia,
-                    'interpretacion' => $esAnomaliola ? 'Valor fuera de rango - Requiere revisión' : 'Valores dentro de rango normal',
-                    'bioquimico_validador_id' => 3,
+                    'interpretacion' => $esAnomala ? 'Valor fuera de rango - Requiere revisión' : 'Valores dentro de rango normal',
+                    'bioquimico_validador_id' => $bioquimicoId,
                     'fecha_validacion' => Carbon::now()->subDays(rand(0, 5)),
                     'estado' => 'Validado',
                 ]);

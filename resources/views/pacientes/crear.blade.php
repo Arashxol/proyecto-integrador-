@@ -1,116 +1,146 @@
 @extends('layouts.app')
-@section('title','Registro de Paciente - DIALAB')
-@section('top_title','Registrar Paciente')
-@section('top_subtitle','Admisión de pacientes y selección de análisis')
+@section('title', 'Registro de paciente - DIALAB')
+@section('top_title', 'Registrar paciente')
+@section('top_subtitle', 'Admisión y generación de órdenes')
+
 @section('content')
-@if(session('success'))<div class="alert alert-success alert-dismissible fade show shadow-sm">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>@endif
-@if($errors->any())<div class="alert alert-danger shadow-sm"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
+@php
+    $seleccionados = collect(old('examenes', []))->filter(fn ($id) => is_scalar($id))->map(fn ($id) => (string) $id);
+    $cantidadDisponible = $categorias->sum(fn ($analisis) => $analisis->count());
+    $puedeConsultarCi = in_array(auth()->user()->rol, ['Administrador', 'Recepcionista'], true);
+@endphp
 
 <form action="{{ route('pacientes.guardar') }}" method="POST" id="formPaciente">
-@csrf
-<div class="row g-4">
-  <div class="col-12">
-    <div class="card shadow-sm mb-3">
-      <div class="card-header bg-white fw-semibold"><i class="bi bi-person"></i> Datos del Paciente</div>
-      <div class="card-body">
-        <div class="mb-2"><label class="form-label">Nombre Completo *</label><input type="text" name="nombre_completo" class="form-control" required></div>
-        <div class="row">
-          <div class="col-7 mb-2"><label class="form-label">CI *</label><input type="text" name="ci" id="ciInput" class="form-control" required onblur="checkCi(this.value)"><div id="ciFeedback" class="form-text"></div></div>
-          <div class="col-2 mb-2"><label class="form-label">Edad *</label><input type="number" name="edad" class="form-control" required min="0"></div>
-          <div class="col-3 mb-2"><label class="form-label">Sexo *</label><select name="sexo" class="form-select" required><option value="Masculino">M</option><option value="Femenino">F</option></select></div>
+    @csrf
+    <section class="card shadow-sm mb-4" aria-labelledby="datos-paciente">
+        <div class="card-body p-3 p-md-4">
+            <h2 class="h5 mb-3" id="datos-paciente"><i class="bi bi-person me-1" aria-hidden="true"></i> Datos del paciente</h2>
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label for="nombre" class="form-label">Nombre completo *</label>
+                    <input id="nombre" name="nombre_completo" class="form-control" value="{{ old('nombre_completo') }}" required>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="ciInput" class="form-label">CI *</label>
+                    <input id="ciInput" name="ci" class="form-control" value="{{ old('ci') }}" required
+                        @if($puedeConsultarCi) data-check-base="{{ url('/pacientes/check') }}" aria-describedby="ciFeedback" @endif>
+                    @if($puedeConsultarCi)
+                        <div id="ciFeedback" class="form-text" role="status"></div>
+                    @endif
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="edad" class="form-label">Edad *</label>
+                    <input id="edad" type="number" name="edad" class="form-control" value="{{ old('edad') }}" min="0" required>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="sexo" class="form-label">Sexo *</label>
+                    <select id="sexo" name="sexo" class="form-select" required>
+                        <option value="Masculino" @selected(old('sexo') === 'Masculino')>Masculino</option>
+                        <option value="Femenino" @selected(old('sexo') === 'Femenino')>Femenino</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="email" class="form-label">Correo electrónico</label>
+                    <input id="email" type="email" name="email" class="form-control" value="{{ old('email') }}">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="telefono" class="form-label">Teléfono</label>
+                    <input id="telefono" type="tel" name="telefono" class="form-control" value="{{ old('telefono') }}">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="direccion" class="form-label">Dirección</label>
+                    <input id="direccion" name="direccion" class="form-control" value="{{ old('direccion') }}">
+                </div>
+            </div>
         </div>
-        <div class="mb-2"><label class="form-label">Email</label><input type="email" name="email" class="form-control" placeholder="paciente@email.com"></div>
-        <div class="mb-2"><label class="form-label">Teléfono</label><input type="text" name="telefono" class="form-control"></div>
-        <div class="mb-2"><label class="form-label">Dirección</label><input type="text" name="direccion" class="form-control"></div>
-      </div>
-    </div>
-  </div>
-</div>
+    </section>
 
-<div class="row g-4">
-  <div class="col-12">
-    <div class="card shadow-sm mb-3">
-      <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <span class="fw-semibold"><i class="bi bi-list-check"></i> Análisis Requeridos</span>
-        <span class="badge bg-primary" id="contador">0 seleccionados</span>
-      </div>
-      <div class="card-body" style="max-height: 600px; overflow-y: auto;">
-        @foreach(($categorias ?? []) as $categoria => $analisis)
-        <div class="area-card card mb-2">
-          <div class="card-header bg-light d-flex align-items-center" style="cursor:pointer;" onclick="toggleArea(this)">
-            <i class="bi bi-chevron-right me-2"></i>
-            <strong>{{ $categoria }}</strong>
-            <span class="badge bg-secondary ms-auto">{{ count($analisis) }}</span>
-          </div>
-          <div class="area-body" style="display: none;">
-            <ul class="mb-0 py-2 px-4">
-              @foreach($analisis as $a)
-              <li class="d-flex align-items-center py-1">
-                <input type="checkbox" name="examenes[]" value="{{ $a->id }}" id="ex{{ $a->id }}" class="form-check-input me-2">
-                <label for="ex{{ $a->id }}" class="flex-grow-1 mb-0" style="cursor:pointer;">{{ $a->nombre }}</label>
-                <span class="badge bg-success ms-2">Bs. {{ $a->precio }}</span>
-              </li>
-              @endforeach
-            </ul>
-          </div>
+    <section class="card shadow-sm mb-4" aria-labelledby="catalogo-analisis">
+        <div class="card-body p-3 p-md-4">
+            <header class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                <div>
+                    <h2 class="h5 mb-1" id="catalogo-analisis"><i class="bi bi-list-check me-1" aria-hidden="true"></i> Análisis requeridos</h2>
+                    <p class="text-muted mb-0">{{ $cantidadDisponible }} análisis disponibles</p>
+                </div>
+                <span class="badge text-bg-primary" id="contador" role="status">0 seleccionados</span>
+            </header>
+
+            <div class="d-grid gap-2">
+                @forelse($categorias as $categoria => $analisis)
+                    <details class="exam-category" open>
+                        <summary>{{ $categoria ?: 'Sin categoría' }} <span class="text-muted fw-normal">({{ $analisis->count() }})</span></summary>
+                        <div class="exam-options">
+                            @foreach($analisis as $examen)
+                                <label class="exam-option">
+                                    <input type="checkbox" name="examenes[]" value="{{ $examen->id }}" data-precio="{{ $examen->precio }}"
+                                        @checked($seleccionados->containsStrict((string) $examen->id))>
+                                    <span class="exam-option-name">{{ $examen->nombre }}</span>
+                                    <span class="exam-option-price">Bs. {{ number_format((float) $examen->precio, 2, ',', '.') }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </details>
+                @empty
+                    <p class="alert alert-warning mb-0">No hay análisis activos en el catálogo.</p>
+                @endforelse
+            </div>
         </div>
-        @endforeach
-      </div>
+    </section>
+
+    <div class="card shadow-sm">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div><strong>Total estimado</strong> <output class="ms-2 fw-bold text-primary" id="totalPrecio">Bs. 0,00</output></div>
+            <button type="submit" class="btn btn-primary" @disabled($cantidadDisponible === 0)>Registrar paciente y generar orden</button>
+        </div>
     </div>
-    <div class="card shadow-sm border-success mb-3">
-      <div class="card-body d-flex justify-content-between align-items-center">
-        <div><strong>Total estimado:</strong> <span class="badge bg-success fs-6" id="totalPrecio">Bs. 0.00</span></div>
-        <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-check2-circle"></i> Registrar Paciente y Generar Orden</button>
-      </div>
-    </div>
-  </div>
-</div>
 </form>
-
-<div id="ciAlert" class="alert alert-warning alert-dismissible fade show d-none position-fixed" style="top: 80px; right: 20px; z-index: 1050; max-width: 350px;">
-  <strong>⚠️ CI Existente:</strong> <span id="ciAlertMsg"></span>
-  <button type="button" class="btn-close" onclick="document.getElementById('ciAlert').classList.add('d-none')"></button>
-</div>
-
-<style>
-.area-card { transition: .2s; }
-.area-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }
-.area-body ul { list-style: disc; padding-left: 1.2rem; }
-.area-body li { list-style: disc; }
-</style>
-
-<script>
-function toggleArea(el) {
-  const body = el.nextElementSibling;
-  const icon = el.querySelector('i');
-  const abierto = body.style.display === 'block';
-  body.style.display = abierto ? 'none' : 'block';
-  icon.classList.toggle('bi-chevron-right', abierto);
-  icon.classList.toggle('bi-chevron-down', !abierto);
-}
-function actualizarTotal() {
-  const checkboxes = document.querySelectorAll('input[name="examenes[]"]:checked');
-  document.getElementById('contador').textContent = checkboxes.length + ' seleccionados';
-  let total = 0;
-  checkboxes.forEach(cb => {
-    const precio = parseFloat(cb.closest('li').querySelector('.badge').textContent.replace('Bs. ',''));
-    total += precio;
-  });
-  document.getElementById('totalPrecio').textContent = 'Bs. ' + total.toFixed(2);
-}
-document.querySelectorAll('input[name="examenes[]"]').forEach(cb => cb.addEventListener('change', actualizarTotal));
-function checkCi(ci) {
-  if (!ci || ci.length < 4) return;
-  fetch("{{ url('/pacientes/check') }}/" + ci)
-    .then(r => r.json())
-    .then(data => {
-      const a = document.getElementById('ciAlert'), m = document.getElementById('ciAlertMsg'), f = document.getElementById('ciFeedback'), i = document.getElementById('ciInput');
-      if (data.existe) {
-        a.classList.remove('d-none'); m.textContent = data.paciente.nombre_completo + ' ya registrado. Se reutilizará.';
-        f.textContent = '⚠️ Existe: ' + data.paciente.nombre_completo; f.className = 'form-text text-warning fw-bold';
-        if (!sessionStorage.getItem('ciWarn_' + ci)) { alert('⚠️ CI Duplicado\nCI ' + ci + ' ya existe: ' + data.paciente.nombre_completo); sessionStorage.setItem('ciWarn_' + ci, '1'); }
-      } else { a.classList.add('d-none'); f.textContent = '✓ Disponible'; f.className = 'form-text text-success'; }
-    }).catch(() => {});
-}
-</script>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const form = document.getElementById('formPaciente');
+    const contador = document.getElementById('contador');
+    const total = document.getElementById('totalPrecio');
+    const moneda = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function actualizarTotal() {
+        const seleccionados = Array.from(form.querySelectorAll('input[name="examenes[]"]:checked'));
+        const importe = seleccionados.reduce((suma, casilla) => suma + Number(casilla.dataset.precio), 0);
+        contador.textContent = seleccionados.length + (seleccionados.length === 1 ? ' seleccionado' : ' seleccionados');
+        total.value = 'Bs. ' + moneda.format(importe);
+    }
+
+    form.addEventListener('change', event => {
+        if (event.target.name === 'examenes[]') actualizarTotal();
+    });
+    actualizarTotal();
+
+    const ci = document.getElementById('ciInput');
+    const feedback = document.getElementById('ciFeedback');
+    if (!ci.dataset.checkBase || !feedback) return;
+
+    ci.addEventListener('input', () => { feedback.textContent = ''; });
+    ci.addEventListener('blur', async () => {
+        const valor = ci.value.trim();
+        if (valor.length < 4) return;
+
+        try {
+            const respuesta = await fetch(ci.dataset.checkBase + '/' + encodeURIComponent(valor), {
+                headers: { Accept: 'application/json' },
+            });
+            if (!respuesta.ok) return;
+            const datos = await respuesta.json();
+            if (ci.value.trim() !== valor) return;
+
+            feedback.classList.toggle('text-warning', datos.existe);
+            feedback.textContent = datos.existe
+                ? datos.paciente.nombre_completo + ' ya está registrado. Se reutilizará su ficha.'
+                : 'CI disponible.';
+        } catch {
+            if (ci.value.trim() === valor) feedback.textContent = 'No se pudo consultar el CI.';
+        }
+    });
+})();
+</script>
+@endpush

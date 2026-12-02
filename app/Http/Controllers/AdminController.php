@@ -4,17 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\AuditoriaLog;
+use App\Models\Paciente;
 use App\Libraries\Validaciones;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
-    public function usuarios()
+    public function usuarios(Request $request)
     {
-        $usuarios = User::orderBy('rol')->orderBy('name')->get();
+        $filtros = $request->validate([
+            'buscar' => ['nullable', 'string', 'max:150'],
+            'rol' => ['nullable', 'in:Administrador,Recepcionista,Bioquimico,Paciente'],
+            'activo' => ['nullable', 'in:0,1'],
+        ]);
+        $usuarios = User::query()
+            ->when($request->filled('buscar'), function ($query) use ($filtros) {
+                $patron = '%'.$filtros['buscar'].'%';
+                $query->where(fn ($users) => $users->where('name', 'like', $patron)->orWhere('email', 'like', $patron));
+            })
+            ->when($filtros['rol'] ?? null, fn ($query, $rol) => $query->where('rol', $rol))
+            ->when($request->filled('activo'), fn ($query) => $query->where('activo', $filtros['activo']))
+            ->orderBy('rol')->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
         $logs = AuditoriaLog::with('user')->latest()->take(20)->get();
-        return view('admin.usuarios', compact('usuarios', 'logs'));
+        return view('admin.usuarios', compact('usuarios', 'logs', 'filtros'));
     }
 
     public function crearUsuario(Request $request)
@@ -45,10 +58,18 @@ class AdminController extends Controller
         return redirect()->back()->with('success', 'Estado actualizado.');
     }
 
-    public function pacientes()
+    public function pacientes(Request $request)
     {
-        $pacientes = \App\Models\Paciente::withCount('ordenes')->orderBy('nombre_completo')->paginate(15);
-        return view('admin.pacientes', compact('pacientes'));
+        $filtros = $request->validate(['buscar' => ['nullable', 'string', 'max:150']]);
+        $pacientes = Paciente::withCount('ordenes')
+            ->when($request->filled('buscar'), function ($query) use ($filtros) {
+                $patron = '%'.$filtros['buscar'].'%';
+                $query->where(fn ($pacientes) => $pacientes->where('nombre_completo', 'like', $patron)
+                    ->orWhere('ci', 'like', $patron)
+                    ->orWhere('email', 'like', $patron));
+            })
+            ->orderBy('nombre_completo')->orderBy('id')->paginate(15)->withQueryString();
+        return view('admin.pacientes', compact('pacientes', 'filtros'));
     }
 
     public function logs(Request $request)
@@ -70,13 +91,17 @@ class AdminController extends Controller
         return view('admin.logs', compact('logs'));
     }
 
-    public function backups()
+    public function backups(Request $request)
     {
+        $filtros = $request->validate(['buscar' => ['nullable', 'string', 'max:150']]);
         $dir = storage_path('app/backups');
-        $files = [];
+        $files = collect();
         if (is_dir($dir)) {
             $files = collect(scandir($dir))
                 ->filter(fn($f) => str_ends_with($f, '.sql') || str_ends_with($f, '.gz') || str_ends_with($f, '.json'))
+                ->when($request->filled('buscar'), fn ($archivos) => $archivos->filter(
+                    fn ($nombre) => str_contains(strtolower($nombre), strtolower($filtros['buscar']))
+                ))
                 ->map(fn($f) => [
                     'name' => $f,
                     'size' => round(filesize($dir.DIRECTORY_SEPARATOR.$f)/1024, 2).' KB',
@@ -85,7 +110,7 @@ class AdminController extends Controller
                 ->sortByDesc('date')
                 ->values();
         }
-        return view('admin.backups', compact('files'));
+        return view('admin.backups', compact('files', 'filtros'));
     }
 
     public function generarBackup(Request $request)

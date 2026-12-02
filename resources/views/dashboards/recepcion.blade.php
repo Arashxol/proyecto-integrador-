@@ -4,6 +4,8 @@
 @section('top_subtitle','Admisión y gestión de pacientes')
 
 @section('content')
+@include('dashboards.actividad-semanal')
+
 <div class="row g-3 mb-4">
   <div class="col-md-4"><div class="card shadow-sm text-white bg-primary"><div class="card-body"><div class="d-flex justify-content-between align-items-center"><div><div class="small opacity-75">Pacientes Registrados</div><h2 class="mb-0">{{ $pacientes }}</h2></div><i class="bi bi-people fs-1 opacity-50"></i></div></div></div></div>
   <div class="col-md-4"><div class="card shadow-sm text-white bg-warning"><div class="card-body"><div class="d-flex justify-content-between"><div><div class="small">Órdenes Pendientes</div><h2 class="mb-0">{{ $ordenesPendientes }}</h2></div><i class="bi bi-clipboard fs-1 opacity-50"></i></div></div></div></div>

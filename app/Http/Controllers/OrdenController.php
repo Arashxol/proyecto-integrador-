@@ -103,11 +103,37 @@ class OrdenController extends Controller {
         return response()->json(['existe' => false]);
     }
 
-    public function pendientes() {
-        $ordenesPendientes = \App\Models\OrdenAnalisis::with(['paciente', 'muestras.tipoAnalisis', 'muestras.resultado'])
-            ->whereIn('estado', ['Pendiente', 'En Proceso'])
+    public function pendientes(Request $request)
+    {
+        $estados = ['Pendiente', 'En Proceso'];
+        $filtros = $request->validate([
+            'buscar' => ['nullable', 'string', 'max:150'],
+            'estado' => ['nullable', 'in:Pendiente,En Proceso'],
+            'fecha' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        $query = OrdenAnalisis::with(['paciente', 'muestras.tipoAnalisis', 'muestras.resultado'])
+            ->whereIn('estado', $estados);
+
+        if ($request->filled('buscar')) {
+            $patron = '%'.$filtros['buscar'].'%';
+            $query->where(function ($ordenes) use ($patron) {
+                $ordenes->where('codigo_orden', 'like', $patron)
+                    ->orWhereHas('paciente', fn ($paciente) => $paciente
+                        ->where('nombre_completo', 'like', $patron)
+                        ->orWhere('ci', 'like', $patron))
+                    ->orWhereHas('muestras.tipoAnalisis', fn ($analisis) => $analisis->where('nombre', 'like', $patron));
+            });
+        }
+
+        $ordenesPendientes = $query
+            ->when($filtros['estado'] ?? null, fn ($ordenes, $estado) => $ordenes->where('estado', $estado))
+            ->when($filtros['fecha'] ?? null, fn ($ordenes, $fecha) => $ordenes->where('fecha_solicitud', $fecha))
             ->orderBy('fecha_solicitud', 'asc')
-            ->get();
-        return view('ordenes.pendientes', compact('ordenesPendientes'));
+            ->orderBy('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('ordenes.pendientes', compact('ordenesPendientes', 'estados', 'filtros'));
     }
 }

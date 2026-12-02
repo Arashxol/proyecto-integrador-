@@ -9,6 +9,7 @@ use App\Models\Muestra;
 use App\Models\Resultado;
 use App\Models\TipoAnalisis;
 use App\Models\Pago;
+use App\Models\User;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
@@ -16,6 +17,10 @@ class OrdenSeeder extends Seeder
 {
     public function run(): void
     {
+        $bioquimicoId = User::where('email', 'laboratorio@dialab.com')
+            ->where('rol', 'Bioquimico')
+            ->value('id');
+
         $pacientes = Paciente::all();
         $tipos = TipoAnalisis::all();
         if ($pacientes->isEmpty() || $tipos->isEmpty()) return;
@@ -70,7 +75,7 @@ class OrdenSeeder extends Seeder
                     'estado' => $estadoMuestra,
                     'fecha_recoleccion' => $fechaSolicitud->copy()->addHours(rand(1, 5)),
                     'fecha_analisis' => $estadoMuestra == 'Resultado Listo' ? $fechaSolicitud->copy()->addHours(rand(6, 20)) : null,
-                    'tecnico_asignado_id' => $estadoMuestra != 'Recolectado' ? 3 : null, // lab@dialab
+                    'tecnico_asignado_id' => $estadoMuestra != 'Recolectado' ? $bioquimicoId : null,
                 ]);
 
                 $estadoRes = $estadoMuestra == 'Resultado Listo' ? 'Validado' : 'Pendiente';
@@ -79,7 +84,7 @@ class OrdenSeeder extends Seeder
                     'resultado' => $estadoRes == 'Validado' ? $this->fakeResultado($examen->nombre) : 'Pendiente de análisis',
                     'valores_referencia' => $examen->valores_referencia,
                     'interpretacion' => $estadoRes == 'Validado' ? 'Valores dentro de rango normal' : null,
-                    'bioquimico_validador_id' => $estadoRes == 'Validado' ? 3 : null,
+                    'bioquimico_validador_id' => $estadoRes == 'Validado' ? $bioquimicoId : null,
                     'fecha_validacion' => $estadoRes == 'Validado' ? Carbon::now()->subDays(rand(0,2)) : null,
                     'estado' => $estadoRes,
                 ]);

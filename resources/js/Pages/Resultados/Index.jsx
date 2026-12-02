@@ -40,7 +40,7 @@ export default function ResultadosIndex({
           <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Validados</div>
+                <p className="text-sm font-medium text-gray-600">Validados</p>
                 <p className="text-2xl font-bold text-gray-900">{validados || 0}</p>
               </div>
               <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center text-green-600">
@@ -51,7 +51,7 @@ export default function ResultadosIndex({
           <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Pendientes</div>
+                <p className="text-sm font-medium text-gray-600">Pendientes</p>
                 <p className="text-2xl font-bold text-gray-900">{pendientes || 0}</p>
               </div>
               <div className="w-10 h-10 rounded-lg bg-yellow-100 flex items-center justify-center text-yellow-600">
@@ -62,7 +62,7 @@ export default function ResultadosIndex({
           <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Rechazados</div>
+                <p className="text-sm font-medium text-gray-600">Rechazados</p>
                 <p className="text-2xl font-bold text-gray-900">{rechazados || 0}</p>
               </div>
               <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center text-red-600">

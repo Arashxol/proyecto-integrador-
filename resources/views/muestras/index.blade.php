@@ -6,7 +6,7 @@
 @section('content')
 <div class="card shadow-sm mb-3"><div class="card-body">
 <form method="GET" class="row g-2">
-<div class="col-md-5"><input name="buscar" value="{{ request('buscar') }}" placeholder="Código, orden, CI o nombre" class="form-control"></div>
+<div class="col-md-5"><input name="buscar" value="{{ request('buscar') }}" aria-label="Buscar muestras" placeholder="Código, orden, paciente o análisis" class="form-control"></div>
 <div class="col-md-3"><select name="estado" class="form-select"><option value="">Todos los estados</option>@foreach($estados as $e)<option value="{{ $e }}" @selected(request('estado')==$e)>{{ $e }}</option>@endforeach</select></div>
 <div class="col-md-2"><button class="btn btn-primary w-100">Filtrar</button></div>
 <div class="col-md-2"><a href="{{ route('muestras.index') }}" class="btn btn-outline-secondary w-100">Limpiar</a></div>

@@ -99,7 +99,9 @@
 </tbody>
 </table>
 </div>
-@if(method_exists($resultados, 'links'))<div class="card-footer no-print">{{ $resultados->links() }}</div>@endif
+@if($resultados->hasPages())
+    <div class="card-footer no-print">{{ $resultados->onEachSide(1)->links() }}</div>
+@endif
 </div>
 
 <!-- Vista interna de detalle del resultado -->
