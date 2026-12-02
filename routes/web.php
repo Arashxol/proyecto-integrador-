@@ -100,11 +100,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/citas/{id}/estado', [\App\Http\Controllers\CitaController::class, 'actualizarEstado'])->name('citas.estado');
     });
 
-    // Machine Learning: deteccion de anomalias en resultados de laboratorio (Isolation Forest)
+    // Clasificación académica de perfiles de hepatitis C
     Route::middleware([CheckRol::class . ':Administrador,Bioquimico'])->group(function () {
-        Route::get('/analisis-ml', [\App\Http\Controllers\MLAnomaliasController::class, 'index'])->name('ml.index');
-        Route::post('/analisis-ml/ejecutar', [\App\Http\Controllers\MLAnomaliasController::class, 'ejecutar'])->name('ml.ejecutar');
-        Route::get('/analisis-ml/comparar', [\App\Http\Controllers\MLAnomaliasController::class, 'comparar'])->name('ml.comparar');
+        Route::get('/analisis-ml', [\App\Http\Controllers\HepatitisUciController::class, 'index'])->name('ml.index');
+        Route::post('/analisis-ml', [\App\Http\Controllers\HepatitisUciController::class, 'evaluar'])->name('ml.evaluar');
+        Route::get('/analisis-ml/nhanes', [\App\Http\Controllers\DemoNhanesController::class, 'index'])->name('ml.nhanes');
+        Route::post('/analisis-ml/nhanes', [\App\Http\Controllers\DemoNhanesController::class, 'evaluar'])->name('ml.nhanes.evaluar');
     });
 
 });

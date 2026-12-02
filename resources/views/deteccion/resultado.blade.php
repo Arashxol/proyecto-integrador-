@@ -51,6 +51,28 @@
                     </div>
                 </div>
             </div>
+            <section class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3">Orientación para la revisión</h5>
+                    @if($orientacion)
+                        <h6>Posibles causas</h6>
+                        <p>{{ $orientacion['causas'] }}</p>
+                    @endif
+                    <h6>Qué verificar</h6>
+                    <p>{{ $orientacion['verificacion'] ?? 'Verificar el valor registrado, la unidad y las condiciones de la muestra. Comparar con resultados previos y aplicar el protocolo del laboratorio si corresponde a un valor crítico.' }}</p>
+                    <h6>Manejo a considerar</h6>
+                    <p>{{ $orientacion['manejo'] ?? 'El equipo tratante puede determinar si corresponde repetir el análisis, ampliar el estudio o iniciar manejo después de identificar la causa.' }}</p>
+                    <p class="small text-muted mb-2">La orientación describe posibilidades generales. La decisión clínica requiere revisar los síntomas, los antecedentes y los demás resultados del paciente.</p>
+                    @if($orientacion)
+                        <a class="small" href="{{ $guia['fuente'] }}">Consultar la fuente en MedlinePlus</a>
+                    @endif
+                </div>
+            </section>
+            @elseif($comparacion === null)
+            <div class="alert alert-secondary">
+                <h5>Resultado sin comparación automática</h5>
+                <p class="mb-0">{{ $razon }}</p>
+            </div>
             @else
             <div class="card border-success shadow-lg mb-4">
                 <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
@@ -80,7 +102,7 @@
                         <div class="col-md-6">
                             <div class="alert alert-success p-3">
                                 <h6 class="mb-2"><i class="bi bi-check-circle"></i> Estado</h6>
-                                <p class="mb-0">El resultado está dentro del rango de referencia esperado. No se detectaron anomalías.</p>
+                                <p class="mb-0">{{ $razon }}</p>
                             </div>
                         </div>
                     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Libraries\ReferenciaLaboratorio;
 use App\Models\Resultado;
 use App\Models\Paciente;
 use App\Models\Muestra;
@@ -62,34 +63,18 @@ class DeteccionAnalisisController extends Controller
             ->findOrFail($request->resultado_id);
 
         $examen = $resultado->muestra->tipoAnalisis;
-        $resultadoValor = (float) preg_replace('/[^0-9.]/', '', $resultado->resultado);
+        $resultadoValor = $resultado->resultado;
         $referencia = $resultado->valores_referencia;
-
-        // Extraer valores numéricos de referencia
-        preg_match_all('/[\d.]+/', $referencia, $nums);
-        
-        $esAnomala = false;
-        $razon = '';
-        $rmin = null;
-        $rmax = null;
-
-        if (count($nums[0]) >= 2) {
-            $rmin = (float)$nums[0][0];
-            $rmax = (float)$nums[0][1];
-
-            // Un valor es anómalo si está fuera del rango [min, max]
-            if ($resultadoValor < $rmin || $resultadoValor > $rmax) {
-                $esAnomala = true;
-                if ($resultadoValor < $rmin) {
-                    $razon = "El resultado ({$resultadoValor}) está por debajo del rango normal ({$rmin} - {$rmax}).";
-                } else {
-                    $razon = "El resultado ({$resultadoValor}) está por encima del rango normal ({$rmin} - {$rmax}).";
-                }
-            }
-        } else {
-            $esAnomala = false;
-            $razon = "No se pudo determinar rango de referencia numérico para este examen.";
-        }
+        $comparacion = ReferenciaLaboratorio::comparar($resultadoValor, $referencia);
+        $esAnomala = in_array($comparacion, ['alto', 'bajo'], true);
+        $razon = match ($comparacion) {
+            'alto' => 'El resultado supera el límite aplicable del intervalo de referencia.',
+            'bajo' => 'El resultado está por debajo del límite aplicable del intervalo de referencia.',
+            'dentro' => 'El resultado cumple con la referencia registrada.',
+            default => 'Revisa el formato, las unidades y la referencia del examen para poder comparar el resultado.',
+        };
+        $guia = config('orientacion_laboratorio')[mb_strtolower(trim($examen->nombre))] ?? [];
+        $orientacion = $esAnomala ? ($guia[$comparacion] ?? null) : null;
 
         // Obtener resultados similares para contexto
         $examenId = $examen->id;
@@ -109,12 +94,12 @@ class DeteccionAnalisisController extends Controller
             'Detección de anomalía en resultado',
             'deteccion_analisis',
             $resultado->id,
-            "Examen: {$examen->nombre}, Resultado: {$resultadoValor}, Referencia: {$referencia}, Anómalo: " . ($esAnomala ? 'SÍ' : 'NO')
+            "Examen: {$examen->nombre}, Resultado: {$resultadoValor}, Referencia: {$referencia}, Comparación: " . ($comparacion ?? 'No evaluable')
         );
 
         return view('deteccion.resultado', array_merge(compact(
             'usuario', 'examen', 'resultadoValor', 'referencia', 
-            'esAnomala', 'razon', 'rmin', 'rmax', 'resultadosSimilares'
+            'esAnomala', 'razon', 'comparacion', 'orientacion', 'guia', 'resultadosSimilares'
         ), [
             'resultadoActual' => $resultado
         ]));

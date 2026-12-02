@@ -7,6 +7,7 @@ use App\Models\OrdenAnalisis;
 use App\Models\TipoAnalisis;
 use App\Models\AuditoriaLog;
 use App\Libraries\Validaciones;
+use App\Libraries\RevisionClinica;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -35,10 +36,14 @@ class MuestraController extends Controller
         return view('muestras.index', compact('muestras','estados'));
     }
 
-    public function show($id)
+    public function show($id, RevisionClinica $revision)
     {
         $muestra = Muestra::with(['orden.paciente','tipoAnalisis','resultado.bioquimico','tecnico'])->findOrFail($id);
-        return view('muestras.show', compact('muestra'));
+        $personalClinico = in_array(Auth::user()->rol, ['Bioquimico', 'Administrador'], true);
+        $anomalia = $personalClinico ? $revision->anomalia($muestra) : null;
+        $hepatitis = $personalClinico ? $revision->hepatitis($muestra) : null;
+
+        return view('muestras.show', compact('muestra', 'anomalia', 'hepatitis'));
     }
 
     public function actualizarEstado(Request $request, $id)

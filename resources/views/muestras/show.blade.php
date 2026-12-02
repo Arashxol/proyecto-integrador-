@@ -4,6 +4,24 @@
 @section('top_subtitle','Trazabilidad y estado')
 
 @section('content')
+@if($anomalia || $hepatitis)
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-white">Revisión clínica</div>
+        <div class="card-body">
+            @if($anomalia)
+                <h6>Detección de anomalías</h6>
+                <p class="mb-2">{{ $anomalia }}</p>
+            @endif
+            @if($hepatitis)
+                <h6>Seguimiento de hepatitis C en esta orden</h6>
+                <p class="mb-2">{{ $hepatitis['estado'] }}</p>
+                @if($hepatitis['puntaje'] !== null)
+                    <p class="mb-0">Puntaje experimental de tamizaje: {{ number_format($hepatitis['puntaje'], 3, ',', '') }} sobre 1. Solo para evaluación del modelo.</p>
+                @endif
+            @endif
+        </div>
+    </div>
+@endif
 <div class="row g-4">
 <div class="col-lg-8">
 <div class="card shadow-sm mb-3"><div class="card-header bg-white"><i class="bi bi-diagram-3"></i> Trazabilidad</div><div class="card-body">

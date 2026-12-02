@@ -1,0 +1,53 @@
+{
+  "variables": [
+    "ALT",
+    "AST",
+    "BIL"
+  ],
+  "media": [
+    27.45846153846154,
+    34.48571428571429,
+    11.734725274725275
+  ],
+  "escala": [
+    20.095711910593653,
+    33.39904575668037,
+    21.25650211270385
+  ],
+  "coeficientes": [
+    -0.5394373859050127,
+    4.196938589907749,
+    1.244378847879119
+  ],
+  "intercepto": -0.5196154560515245,
+  "total": 615,
+  "sospechosos_excluidos": 7,
+  "incompletos_excluidos": 1,
+  "entrenamiento": 455,
+  "prueba": 152,
+  "roc_auc": 0.9877324891175306,
+  "sensibilidad": 0.8947368421052632,
+  "especificidad": 0.9699248120300752,
+  "por_categoria": [
+    {
+      "nombre": "Blood Donor",
+      "prueba": 133,
+      "clasificados_como_caso": 4
+    },
+    {
+      "nombre": "Hepatitis",
+      "prueba": 6,
+      "clasificados_como_caso": 5
+    },
+    {
+      "nombre": "Fibrosis",
+      "prueba": 5,
+      "clasificados_como_caso": 4
+    },
+    {
+      "nombre": "Cirrhosis",
+      "prueba": 8,
+      "clasificados_como_caso": 8
+    }
+  ]
+}

@@ -42,7 +42,13 @@
 <p><strong>Paciente:</strong> {{ $orden->paciente->nombre_completo }}</p>
 @foreach($orden->muestras as $muestra)
 <div class="card mb-3"><div class="card-header bg-white fw-semibold">{{ $muestra->tipoAnalisis->nombre }}</div><div class="card-body row">
-<div class="col-md-6 mb-2"><label class="form-label fw-bold text-success">Resultado *</label><input type="text" name="resultados[{{ $muestra->resultado->id }}][valor]" class="form-control" required placeholder="Ej: 95 mg/dL"></div>
+@php($campoId = 'resultado-orden-' . $muestra->resultado->id)
+<div class="col-md-6 mb-2">
+    <label for="{{ $campoId }}" class="form-label fw-bold text-success">Resultado *</label>
+    <input id="{{ $campoId }}" type="text" name="resultados[{{ $muestra->resultado->id }}][valor]"
+           class="form-control" required placeholder="Ej: 95 mg/dL" data-alerta-resultado aria-describedby="{{ $campoId }}-aviso">
+    @include('resultados.aviso-referencia', ['referencia' => $muestra->tipoAnalisis->valores_referencia])
+</div>
 <div class="col-md-6 mb-2"><label class="form-label">Referencia</label><input type="text" class="form-control bg-light" value="{{ $muestra->tipoAnalisis->valores_referencia }}" readonly></div>
 <div class="col-12"><label class="form-label">Interpretación</label><input type="text" name="resultados[{{ $muestra->resultado->id }}][interpretacion]" class="form-control" placeholder="Opcional"></div>
 </div></div>

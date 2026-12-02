@@ -21,6 +21,7 @@ class ResultadoController extends Controller {
         $datos = $validacion['datos'];
 
         $orden = OrdenAnalisis::with('muestras.resultado')->findOrFail($orden_id);
+        $muestrasGuardadas = [];
 
         foreach ($request->resultados as $resultadoId => $datosR) {
             $resultado = Resultado::findOrFail($resultadoId);
@@ -40,6 +41,7 @@ class ResultadoController extends Controller {
                 'fecha_validacion' => Carbon::now(),
                 'estado' => 'Validado'
             ]);
+            $muestrasGuardadas[$muestra->id] = $muestra->codigo_muestra;
         }
 
         $pendientes = $orden->muestras()->where('estado', '!=', 'Resultado Listo')->count();
@@ -50,7 +52,9 @@ class ResultadoController extends Controller {
         }
         $orden->save();
 
-        return redirect()->back()->with('success', "Resultados de la orden {$orden->codigo_orden} guardados y validados.");
+        return redirect()->back()
+            ->with('success', "Resultados de la orden {$orden->codigo_orden} guardados y validados.")
+            ->with('muestras_revision', $muestrasGuardadas);
     }
 
     public function guardarResultado(Request $request, $muestra_id) {
@@ -82,7 +86,9 @@ class ResultadoController extends Controller {
             $orden->save();
         }
 
-        return redirect()->back()->with('success', 'Resultado guardado y validado correctamente.');
+        return redirect()->back()
+            ->with('success', 'Resultado guardado y validado correctamente.')
+            ->with('muestras_revision', [$muestra->id => $muestra->codigo_muestra]);
     }
 
     public function imprimirResultado($muestra_id) {
