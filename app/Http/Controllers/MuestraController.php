@@ -40,10 +40,9 @@ class MuestraController extends Controller
     {
         $muestra = Muestra::with(['orden.paciente','tipoAnalisis','resultado.bioquimico','tecnico'])->findOrFail($id);
         $personalClinico = in_array(Auth::user()->rol, ['Bioquimico', 'Administrador'], true);
-        $anomalia = $personalClinico ? $revision->anomalia($muestra) : null;
         $hepatitis = $personalClinico ? $revision->hepatitis($muestra) : null;
 
-        return view('muestras.show', compact('muestra', 'anomalia', 'hepatitis'));
+        return view('muestras.show', compact('muestra', 'hepatitis'));
     }
 
     public function actualizarEstado(Request $request, $id)

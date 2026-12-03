@@ -50,13 +50,6 @@
   </div>
 
   <div class="col-lg-4">
-    <div class="card shadow-sm mb-3 border-info">
-      <div class="card-header bg-info d-flex justify-content-between align-items-center"><span><i class="bi bi-brain"></i> ML - Detección de Anomalías</span><span class="badge bg-dark">Admin/Bioquímico</span></div>
-      <div class="card-body text-center">
-        <p class="small text-muted mb-2">Detecta resultados anómalos en el laboratorio usando Machine Learning</p>
-        <a href="{{ route('deteccion.index') }}" class="btn btn-info w-100 fw-semibold"><i class="bi bi-search"></i> Ver Detección</a>
-      </div>
-    </div>
     <div class="card shadow-sm mb-3 border-warning">
       <div class="card-header bg-warning d-flex justify-content-between align-items-center"><span><i class="bi bi-hdd-stack"></i> Backups</span><span class="badge bg-dark">Admin</span></div>
       <div class="card-body text-center">

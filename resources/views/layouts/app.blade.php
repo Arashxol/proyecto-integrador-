@@ -54,7 +54,6 @@
   @if(in_array(auth()->user()->rol, ['Administrador','Bioquimico']))
   <div class="nav-section">Análisis</div>
   <a href="{{ route('deteccion.index') }}" class="nav-link {{ request()->routeIs('deteccion.*') ? 'active' : '' }}"><i class="bi bi-clipboard-data"></i> Detección de análisis</a>
-  <a href="{{ route('ml.index') }}" class="nav-link {{ request()->routeIs('ml.*') ? 'active' : '' }}"><i class="bi bi-robot"></i> ML · Hepatitis C</a>
   @endif
 
   @if(auth()->user()->rol==='Paciente')

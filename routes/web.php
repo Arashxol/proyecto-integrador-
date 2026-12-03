@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AnalisisHeuristicoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DeteccionAnalisisController;
 use App\Http\Controllers\DashboardController;
@@ -43,7 +42,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/resultados/exportar/{id}', [\App\Http\Controllers\ResultadosController::class, 'exportar'])->name('resultados.exportar');
     });
 
-    // Detección de Anomalías (Machine Learning Simplificado)
     Route::middleware([CheckRol::class . ':Administrador,Bioquimico'])->group(function () {
         Route::get('/deteccion-analisis', [DeteccionAnalisisController::class, 'index'])->name('deteccion.index');
         Route::post('/deteccion-analisis/evaluar', [DeteccionAnalisisController::class, 'evaluar'])->name('deteccion.evaluar');
@@ -98,14 +96,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/citas', [\App\Http\Controllers\CitaController::class, 'index'])->name('citas.index');
         Route::post('/citas', [\App\Http\Controllers\CitaController::class, 'crear'])->name('citas.crear');
         Route::post('/citas/{id}/estado', [\App\Http\Controllers\CitaController::class, 'actualizarEstado'])->name('citas.estado');
-    });
-
-    // Clasificación académica de perfiles de hepatitis C
-    Route::middleware([CheckRol::class . ':Administrador,Bioquimico'])->group(function () {
-        Route::get('/analisis-ml', [\App\Http\Controllers\HepatitisUciController::class, 'index'])->name('ml.index');
-        Route::post('/analisis-ml', [\App\Http\Controllers\HepatitisUciController::class, 'evaluar'])->name('ml.evaluar');
-        Route::get('/analisis-ml/nhanes', [\App\Http\Controllers\DemoNhanesController::class, 'index'])->name('ml.nhanes');
-        Route::post('/analisis-ml/nhanes', [\App\Http\Controllers\DemoNhanesController::class, 'evaluar'])->name('ml.nhanes.evaluar');
     });
 
 });
