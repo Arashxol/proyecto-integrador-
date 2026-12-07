@@ -6,6 +6,7 @@ use App\Models\OrdenAnalisis;
 use App\Models\Resultado;
 use App\Models\Muestra;
 use App\Libraries\Validaciones;
+use App\Services\Priorizacion\ColaPriorizacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -45,14 +46,30 @@ class ResultadoController extends Controller {
     }
 
     public function guardarResultado(Request $request, $muestra_id) {
+        return $this->guardarIndividual($request, Muestra::findOrFail($muestra_id));
+    }
+
+    public function guardarDesdePriorizacion(Request $request, Muestra $muestra, ColaPriorizacion $cola)
+    {
+        return $this->guardarIndividual($request, $muestra, $cola);
+    }
+
+    private function guardarIndividual(Request $request, Muestra $muestra, ?ColaPriorizacion $cola = null)
+    {
         $datos = $request->validate([
             'resultado' => ['required', 'string'],
             'interpretacion' => ['nullable', 'string'],
         ]);
-        $muestra = Muestra::findOrFail($muestra_id);
 
-        DB::transaction(function () use ($muestra, $datos) {
+        $guardado = DB::transaction(function () use ($muestra, $datos, $cola) {
             $orden = OrdenAnalisis::query()->lockForUpdate()->findOrFail($muestra->orden_id);
+            if ($cola) {
+                $evaluacion = $cola->evaluar($muestra->id, now()->toImmutable());
+                if ($evaluacion?->estado !== 'procesable' || $muestra->refresh()->orden_id !== $orden->id) {
+                    return false;
+                }
+            }
+
             $resultado = $muestra->resultado()->firstOrNew();
             if (!$resultado->exists) {
                 $resultado->valores_referencia = $muestra->tipoAnalisis->valores_referencia;
@@ -62,9 +79,17 @@ class ResultadoController extends Controller {
             if (!$orden->muestras()->where('estado', '!=', 'Resultado Listo')->exists()) {
                 $orden->update(['estado' => 'Completada']);
             }
+
+            return true;
         });
 
-        return redirect()->back()
+        if (!$guardado) {
+            return redirect()->route('priorizacion.index')
+                ->withErrors(['muestra' => 'La muestra dejó de ser elegible. Revisa su estado antes de registrar el resultado.']);
+        }
+
+        $destino = $cola ? redirect()->route('priorizacion.index') : redirect()->back();
+        return $destino
             ->with('success', 'Resultado guardado y validado correctamente.')
             ->with('muestras_revision', [$muestra->id => $muestra->codigo_muestra]);
     }

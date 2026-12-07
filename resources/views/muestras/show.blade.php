@@ -32,6 +32,7 @@
 <form action="{{ route('muestras.estado',$muestra->id) }}" method="POST">@csrf<select name="estado" class="form-select mb-2" required>@foreach(['Recolectado','En Transito','En Analisis','Resultado Listo','Archivada'] as $e)<option value="{{ $e }}" @selected($muestra->estado==$e)>{{ $e }}</option>@endforeach</select><button class="btn btn-primary w-100">Actualizar</button></form>
 <small class="text-muted d-block mt-2">Solo Bioquímico/Admin. Auditado.</small>
 <a href="{{ route('muestras.index') }}" class="btn btn-outline-secondary w-100 mt-2">← Volver</a>
+<a href="{{ route('priorizacion.show', $muestra) }}" class="btn btn-outline-primary w-100 mt-2">Ver priorización</a>
 </div></div>
 </div>
 </div>

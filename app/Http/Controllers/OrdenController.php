@@ -6,7 +6,6 @@ use App\Models\Paciente;
 use App\Models\OrdenAnalisis;
 use App\Models\TipoAnalisis;
 use App\Models\Muestra;
-use App\Models\Resultado;
 use App\Models\AuditoriaLog;
 use App\Libraries\Validaciones;
 use Illuminate\Http\Request;
@@ -70,21 +69,7 @@ class OrdenController extends Controller {
             if (Str::contains(Str::lower($examen->nombre), ['orina', 'urologia'])) $tipoM = 'Orina';
             if (Str::contains(Str::lower($examen->nombre), ['heces', 'copro'])) $tipoM = 'Heces';
 
-            $muestra = Muestra::create([
-                'codigo_muestra' => 'MUE-' . strtoupper(Str::random(6)),
-                'orden_id' => $orden->id,
-                'tipo_analisis_id' => $examen->id,
-                'tipo_muestra' => $tipoM,
-                'estado' => 'Recolectado',
-                'fecha_recoleccion' => Carbon::now(),
-            ]);
-
-            Resultado::create([
-                'muestra_id' => $muestra->id,
-                'resultado' => 'Pendiente de análisis',
-                'valores_referencia' => $examen->valores_referencia,
-                'estado' => 'Pendiente'
-            ]);
+            Muestra::registrar($orden, $examen, $tipoM);
         }
 
         AuditoriaLog::registrar('Creación orden', 'ordenes_analisis', $orden->id, "Código: {$codigoOrden} CI: {$paciente->ci}");

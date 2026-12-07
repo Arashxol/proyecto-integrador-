@@ -83,6 +83,7 @@
   border-bottom: 1px solid var(--dialab-line);
   background: #fff;
 }
+.topbar-heading { min-width: 0; overflow-wrap: anywhere; }
 .topbar-title { margin: 0; font-size: 1.15rem; font-weight: 750; letter-spacing: -.02em; }
 .topbar-subtitle { color: var(--dialab-muted); font-size: .875rem; }
 .dialab-main { padding: clamp(1rem, 3vw, 2.5rem); max-width: 100rem; margin-inline: auto; }
@@ -143,12 +144,11 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
   border-color: #299c90;
   box-shadow: 0 0 0 .18rem #007a7025;
 }
-.sidebar-scrim { display: none; }
 .module-finder { position: relative; }
 .module-finder-panel {
   position: absolute;
   inset: calc(100% + .6rem) 0 auto auto;
-  width: min(21rem, calc(100vw - 2rem));
+  width: min(21rem, calc(100vw - var(--sidebar-w) - 2rem));
   padding: .85rem;
   background: white;
   border: 1px solid var(--dialab-line);
@@ -185,10 +185,31 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
 .auth-form .form-label { font-weight: 650; }
 .auth-form .form-control { min-height: 2.75rem; }
 @media (max-width: 991.98px) {
-  .sidebar { visibility: hidden; transform: translateX(-100%); width: min(var(--sidebar-w), 85vw); }
-  .sidebar.open { visibility: visible; transform: none; }
-  .dialab-content { margin-left: 0; }
-  .sidebar-scrim:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 1030; border: 0; background: #10263588; }
+  .dialab-shell { --sidebar-w: 14rem; }
+}
+@media (max-width: 767.98px) {
+  .dialab-shell { --sidebar-w: 5rem; }
+  .sidebar-brand { justify-content: center; padding: .85rem 0; }
+  .sidebar-brand-copy, .sidebar-profile { display: none !important; }
+  .sidebar .nav-section { font-size: 0; padding: 0; border-top: 1px solid #ffffff20; margin: .45rem .75rem; }
+  .sidebar .nav-link {
+    flex-direction: column;
+    justify-content: center;
+    gap: .2rem;
+    min-height: 2.75rem;
+    margin: .12rem .45rem;
+    padding: .45rem;
+    font-size: 1.15rem;
+  }
+  .sidebar .sidebar-label {
+    display: block;
+    max-width: 100%;
+    font-size: .68rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .sidebar-footer { padding: .55rem; }
+  .sidebar-footer .btn { min-height: 2.75rem; }
 }
 @media (max-width: 600px) {
   .auth-frame { grid-template-columns: 1fr; }
@@ -196,6 +217,5 @@ input[type="checkbox"]:disabled { cursor: not-allowed; }
   .auth-brand p { max-width: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sidebar { transition: transform .2s ease, visibility .2s; }
   .sidebar .nav-link { transition: background .15s, color .15s; }
 }

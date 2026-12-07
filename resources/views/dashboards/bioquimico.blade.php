@@ -44,15 +44,7 @@
             <form action="{{ route('laboratorio.guardar_resultado', $muestra->id) }}" method="POST">@csrf
               <div class="modal-body">
                 <p><strong>Paciente:</strong> {{ $muestra->orden->paciente->nombre_completo }}</p>
-                @php($campoId = 'resultado-muestra-' . $muestra->id)
-                <div class="mb-2">
-                    <label for="{{ $campoId }}" class="form-label fw-bold text-primary">Resultado *</label>
-                    <textarea id="{{ $campoId }}" name="resultado" class="form-control" rows="2" required
-                              placeholder="Ej: 95 mg/dL" data-alerta-resultado aria-describedby="{{ $campoId }}-aviso"></textarea>
-                    @include('resultados.aviso-referencia', ['referencia' => $muestra->tipoAnalisis->valores_referencia])
-                </div>
-                <div class="mb-2"><label class="form-label">Valores de Referencia</label><input type="text" name="valores_referencia" class="form-control bg-light" value="{{ $muestra->tipoAnalisis->valores_referencia }}" readonly><small class="text-muted">Predefinido por el sistema</small></div>
-                <div class="mb-2"><label class="form-label">Interpretación</label><textarea name="interpretacion" class="form-control" rows="2" placeholder="Valores dentro del rango..."></textarea></div>
+                @include('resultados.campos-individuales')
               </div>
               <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-success">Guardar y Validar</button></div>
             </form>

@@ -4,7 +4,9 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use App\Libraries\RevisionClinica;
 use App\Models\TipoAnalisis;
+use App\Services\Priorizacion\ColaPriorizacion;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -40,3 +42,20 @@ Artisan::command('laboratorio:catalogo-vhc {alt} {ast} {bilirrubina} {anti} {arn
 
     return 0;
 })->purpose('Registra los análisis del perfil hepático y las pruebas de hepatitis C.');
+
+Artisan::command('priorizacion:reevaluar', function (ColaPriorizacion $cola) {
+    $ahora = now()->toImmutable();
+    $revisadas = 0;
+    $fallidas = 0;
+    $cola->porReevaluar($cola->configuracion(), $ahora)
+        ->chunkById(100, function ($muestras) use ($cola, $ahora, &$revisadas, &$fallidas) {
+            foreach ($muestras as $muestra) {
+                $cola->intentar($muestra->id, $ahora) ? $revisadas++ : $fallidas++;
+            }
+        }, 'muestras.id', 'id');
+    $this->info("Verificadas: {$revisadas}. Fallidas: {$fallidas}.");
+
+    return $fallidas ? 1 : 0;
+})->purpose('Actualiza evaluaciones de priorización pendientes o vencidas');
+
+Schedule::command('priorizacion:reevaluar')->everyMinute()->withoutOverlapping();

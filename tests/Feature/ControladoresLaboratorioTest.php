@@ -68,6 +68,30 @@ class ControladoresLaboratorioTest extends TestCase
                 && (float) $meses->first()->ingresos === 120.0);
     }
 
+    public function test_ambos_registros_generan_codigos_cortos_y_conservan_los_existentes(): void
+    {
+        $this->actingAs(User::factory()->create(['rol' => 'Recepcionista']));
+        $anterior = $this->crearMuestra('ANTERIOR');
+        $examenOrina = TipoAnalisis::create(['nombre' => 'Examen de orina', 'categoria' => 'Prueba', 'precio' => 60]);
+        $datos = [
+            'nombre_completo' => 'Paciente de prueba', 'edad' => 30, 'sexo' => 'Femenino',
+        ];
+
+        $this->post(route('pacientes.guardar'), $datos + [
+            'ci' => '1234567', 'examenes' => [$anterior->tipo_analisis_id, $examenOrina->id],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->post(route('laboratorio.registrar'), $datos + [
+            'ci' => '1234568', 'examenes' => [$anterior->tipo_analisis_id],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $nuevas = Muestra::where('id', '>', $anterior->id)->with('resultado')->orderBy('id')->get();
+        $this->assertSame(['M-0002', 'M-0003', 'M-0004'], $nuevas->pluck('codigo_muestra')->all());
+        $this->assertSame(['Sangre', 'Orina', 'Sangre'], $nuevas->pluck('tipo_muestra')->all());
+        $this->assertSame(['Pendiente', 'Pendiente', 'Pendiente'], $nuevas->pluck('resultado.estado')->all());
+        $this->assertSame('MUE-ANTERIOR', $anterior->fresh()->codigo_muestra);
+        $this->get(route('muestras.index', ['buscar' => 'M-0003']))->assertOk()->assertSeeText('M-0003');
+    }
+
     private function crearMuestra(string $codigo): Muestra
     {
         $paciente = Paciente::create([

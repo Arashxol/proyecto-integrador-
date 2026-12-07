@@ -4,6 +4,8 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrdenController;
+use App\Http\Controllers\PriorizacionController;
+use App\Http\Controllers\ReglasPrioridadController;
 use App\Http\Controllers\ResultadoController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Middleware\CheckRol;
@@ -77,6 +79,24 @@ Route::middleware(['auth'])->group(function () {
     // Actualización estado solo Bioquímico/Admin
     Route::middleware([CheckRol::class . ':Bioquimico,Administrador'])->group(function () {
         Route::post('/muestras/{id}/estado', [\App\Http\Controllers\MuestraController::class, 'actualizarEstado'])->name('muestras.estado');
+    });
+
+    Route::prefix('priorizacion')->name('priorizacion.')->group(function () {
+        Route::middleware([CheckRol::class . ':Administrador'])->group(function () {
+            Route::get('/reglas', [ReglasPrioridadController::class, 'index'])->name('reglas');
+            Route::post('/reglas', [ReglasPrioridadController::class, 'parametros'])->name('parametros');
+            Route::post('/protocolos', [ReglasPrioridadController::class, 'protocolo'])->name('protocolo');
+        });
+        Route::middleware([CheckRol::class . ':Administrador,Bioquimico,Recepcionista'])->group(function () {
+            Route::get('/', [PriorizacionController::class, 'index'])->name('index');
+            Route::get('/{muestra}', [PriorizacionController::class, 'show'])->whereNumber('muestra')->name('show');
+        });
+        Route::middleware([CheckRol::class . ':Administrador,Bioquimico'])->group(function () {
+            Route::post('/{muestra}/datos', [PriorizacionController::class, 'registrar'])->whereNumber('muestra')->name('datos');
+            Route::post('/{muestra}/prioridad', [PriorizacionController::class, 'manual'])->whereNumber('muestra')->name('manual');
+            Route::get('/{muestra}/resultado', [PriorizacionController::class, 'capturarResultado'])->whereNumber('muestra')->name('resultado');
+            Route::post('/{muestra}/resultado', [ResultadoController::class, 'guardarDesdePriorizacion'])->whereNumber('muestra')->name('guardar_resultado');
+        });
     });
 
     // Portal Paciente - Mis análisis y Citas (solo rol Paciente)
