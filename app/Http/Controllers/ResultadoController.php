@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\OrdenAnalisis;
 use App\Models\Resultado;
-use App\Models\Paciente;
 use App\Models\Muestra;
 use App\Models\AuditoriaLog;
 use App\Libraries\Validaciones;
@@ -89,13 +88,13 @@ class ResultadoController extends Controller {
         $muestra = Muestra::with(['orden.paciente', 'tipoAnalisis', 'resultado'])->findOrFail($muestra_id);
 
         if (Auth::user()->rol == 'Paciente') {
-            $pacienteData = Paciente::where('email', Auth::user()->email)->first();
+            $pacienteData = Auth::user()->fichaPaciente;
             if (!$pacienteData || $muestra->orden->paciente_id != $pacienteData->id) {
                 abort(403, 'Privacidad Clínica: No tienes permiso para ver este resultado médico.');
             }
         }
 
-        if ($muestra->resultado->estado != 'Validado') {
+        if ($muestra->resultado?->estado !== 'Validado') {
             return redirect()->back()->withErrors(['Aún no validado' => 'Este resultado médico aún está en proceso de validación por el Bioquímico.']);
         }
 

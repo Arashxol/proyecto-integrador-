@@ -5,15 +5,31 @@ namespace App\Http\Controllers;
 use App\Models\Resultado;
 use App\Models\Paciente;
 use App\Libraries\PDFGenerator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class ResultadosController extends Controller
 {
     public function index(Request $request)
     {
         $query = Resultado::with(['muestra.orden.paciente', 'muestra.tipoAnalisis', 'bioquimico']);
+        $this->filtrar($query, $request);
 
+        $resultados = $query->latest()->paginate(20)->withQueryString();
+        $total = Resultado::count();
+        $validados = Resultado::where('estado', 'Validado')->count();
+        $pendientes = Resultado::where('estado', 'Pendiente')->count();
+        $rechazados = Resultado::where('estado', 'Rechazado')->count();
+        $pacientes = Paciente::orderBy('nombre_completo')->get(['id', 'nombre_completo', 'ci']);
+
+        return view('resultados.index', compact('resultados', 'total', 'validados', 'pendientes', 'rechazados', 'pacientes'));
+    }
+
+    private function filtrar(Builder $query, Request $request): void
+    {
         if ($request->filled('buscar')) {
             $b = $request->buscar;
             $query->where(function($q) use ($b) {
@@ -26,7 +42,13 @@ class ResultadosController extends Controller
                 })
                 ->orWhereHas('muestra.tipoAnalisis', function($t) use ($b) {
                     $t->where('nombre', 'like', "%{$b}%");
+                })
+                ->orWhereHas('muestra', function ($muestra) use ($b) {
+                    $muestra->where('codigo_muestra', 'like', "%{$b}%");
                 });
+                if (is_string($b) && ctype_digit($b)) {
+                    $q->orWhere('resultados.id', (int) $b);
+                }
             });
         }
 
@@ -46,15 +68,6 @@ class ResultadosController extends Controller
         if ($request->filled('hasta')) {
             $query->whereDate('created_at', '<=', $request->hasta);
         }
-
-        $resultados = $query->latest()->paginate(20)->withQueryString();
-        $total = Resultado::count();
-        $validados = Resultado::where('estado', 'Validado')->count();
-        $pendientes = Resultado::where('estado', 'Pendiente')->count();
-        $rechazados = Resultado::where('estado', 'Rechazado')->count();
-        $pacientes = Paciente::orderBy('nombre_completo')->get(['id', 'nombre_completo', 'ci']);
-
-        return view('resultados.index', compact('resultados', 'total', 'validados', 'pendientes', 'rechazados', 'pacientes'));
     }
 
     public function paciente($id)
@@ -69,16 +82,24 @@ class ResultadosController extends Controller
     {
         $paciente = Paciente::findOrFail($id);
         $grupos = $this->resultadosAgrupados($paciente);
-        $emision = now();
+        $emision = now('America/La_Paz');
         $folio = sprintf('RES-%05d-%s', $paciente->id, $emision->format('Ymd'));
-        $filename = sprintf('resultados-%d-%s.pdf', $paciente->id, $emision->format('Ymd-His'));
+        $nombreSeguro = preg_replace('/[^\p{L}\p{M}\p{N}]+/u', '-', $paciente->nombre_completo);
+        $nombreSeguro = trim(mb_strcut($nombreSeguro ?? '', 0, 140, 'UTF-8'), '-') ?: 'paciente-'.$paciente->id;
+        $nombreAscii = Str::slug($nombreSeguro) ?: 'paciente-'.$paciente->id;
+        $fecha = $emision->format('Y-m-d');
+        $disposition = HeaderUtils::makeDisposition(
+            HeaderUtils::DISPOSITION_ATTACHMENT,
+            "resultados-{$nombreSeguro}-{$fecha}.pdf",
+            "resultados-{$nombreAscii}-{$fecha}.pdf",
+        );
 
         $html = view('resultados.exportar', compact('paciente', 'grupos', 'emision', 'folio'))->render();
         $pdf = new PDFGenerator();
 
         return response($pdf->render($html), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Content-Disposition' => $disposition,
             'Cache-Control' => 'private, no-store',
         ]);
     }

@@ -108,30 +108,24 @@ class DashboardController extends Controller
 
         // 3. Lógica para el Paciente
         if ($user->rol == 'Paciente') {
-            $pacienteData = Paciente::where('email', $user->email)->first();
-            $ordenes = collect();
-            $citas = collect();
-            $statsPaciente = ['tomadas' => 0, 'enProceso' => 0, 'validadas' => 0, 'total' => 0];
-            if ($pacienteData) {
-                $ordenes = OrdenAnalisis::with(['muestras.tipoAnalisis', 'muestras.resultado', 'pago'])
-                    ->where('paciente_id', $pacienteData->id)
-                    ->orderBy('id', 'desc')
-                    ->get();
-                // Estadísticas por estado de muestra
-                $todasMuestras = $ordenes->flatMap->muestras;
-                $statsPaciente['total'] = $todasMuestras->count();
-                $statsPaciente['tomadas'] = $todasMuestras->where('estado', 'Recolectado')->count();
-                $statsPaciente['enProceso'] = $todasMuestras->whereIn('estado', ['En Transito', 'En Analisis'])->count();
-                $statsPaciente['validadas'] = $todasMuestras->filter(fn($m) => $m->resultado && $m->resultado->estado === 'Validado')->count();
-                $citas = \App\Models\Cita::where('paciente_id', $pacienteData->id)
-                    ->orderBy('fecha', 'desc')
-                    ->orderBy('hora', 'desc')
-                    ->take(5)
-                    ->get();
+            $pacienteData = $user->fichaPaciente;
+            if (!$pacienteData) {
+                return view('dashboards.paciente', compact('pacienteData'));
             }
-            return view('dashboard', array_merge(compact(
-                'pacienteData', 'ordenes', 'statsPaciente', 'citas'
-            ), ['userRole' => 'paciente']));
+
+            $ordenes = $pacienteData->ordenes()
+                ->with(['muestras.tipoAnalisis', 'muestras.resultado' => fn ($query) => $query->where('estado', 'Validado')])
+                ->orderByDesc('fecha_solicitud')->orderByDesc('id')->paginate(8);
+
+            $ahora = now('America/La_Paz');
+            $fecha = $ahora->toDateString();
+            $proximaCita = Cita::where('paciente_id', $pacienteData->id)
+                ->whereIn('estado', ['Pendiente', 'Confirmada'])
+                ->where(fn ($query) => $query->where('fecha', '>', $fecha)
+                    ->orWhere(fn ($hoy) => $hoy->where('fecha', $fecha)->where('hora', '>=', $ahora->format('H:i:s'))))
+                ->orderBy('fecha')->orderBy('hora')->orderBy('id')->first();
+
+            return view('dashboards.paciente', compact('pacienteData', 'ordenes', 'proximaCita'));
         }
 
         // Por seguridad, si el rol no coincide, cerramos sesión

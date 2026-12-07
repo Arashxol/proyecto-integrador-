@@ -5,7 +5,7 @@
 
 @section('content')
 @if(!$paciente)
-<div class="alert alert-warning">Tu usuario ({{ auth()->user()->email }}) no está vinculado a una ficha de paciente. Contacta a recepción.</div>
+<div class="alert alert-warning">Pide al laboratorio que vincule tu cuenta a tu ficha para consultar o agendar citas.</div>
 @else
 <div class="row g-4">
 <div class="col-lg-4">

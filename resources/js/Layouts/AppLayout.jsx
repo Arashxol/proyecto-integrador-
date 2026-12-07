@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { LayoutDashboard as Dashboard, Users, Shield, Calendar, ClipboardList, BarChart, LogOut, Menu, X, ChevronDown } from 'lucide-react';
+import { LayoutDashboard as Dashboard, Users, Calendar, ClipboardList, BarChart, LogOut, Menu, X, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 export default function AppLayout({ children, header }) {
@@ -14,7 +14,6 @@ export default function AppLayout({ children, header }) {
     { name: 'Pacientes', icon: Users, route: 'pacientes.index', iconColor: 'text-indigo-500', bgColor: 'bg-indigo-50' },
     { name: 'Órdenes', icon: ClipboardList, route: 'ordenes.pendientes', iconColor: 'text-blue-500', bgColor: 'bg-blue-50' },
     { name: 'Resultados', icon: BarChart, route: 'resultados.index', iconColor: 'text-green-500', bgColor: 'bg-green-50' },
-    { name: 'Búsqueda Heurística', icon: Shield, route: 'deteccion.index', iconColor: 'text-purple-500', bgColor: 'bg-purple-50' },
     { name: 'Citas', icon: Calendar, route: 'citas.index', iconColor: 'text-amber-500', bgColor: 'bg-amber-50' },
     { name: 'Reportes', icon: BarChart, route: 'laboratorio.reportes', iconColor: 'text-red-500', bgColor: 'bg-red-50' },
     { name: 'Usuarios', icon: Users, route: 'admin.usuarios', iconColor: 'text-pink-500', bgColor: 'bg-pink-50' },
@@ -26,8 +25,8 @@ export default function AppLayout({ children, header }) {
   const activeRoute = $props().currentRoute || '';
 
   const roleGroups = {
-    Administrador: ['Dashboard', 'Pacientes', 'Órdenes', 'Resultados', 'Búsqueda Heurística', 'Citas', 'Reportes', 'Usuarios', 'Logs', 'Backups'],
-    Bioquimico: ['Dashboard', 'Órdenes', 'Resultados', 'Búsqueda Heurística', 'Citas'],
+    Administrador: ['Dashboard', 'Pacientes', 'Órdenes', 'Resultados', 'Citas', 'Reportes', 'Usuarios', 'Logs', 'Backups'],
+    Bioquimico: ['Dashboard', 'Órdenes', 'Resultados', 'Citas'],
     Recepcionista: ['Dashboard', 'Pacientes', 'Órdenes', 'Citas'],
   };
 

@@ -21,7 +21,7 @@ class CitaController extends Controller
             'estado' => ['nullable', 'in:Pendiente,Confirmada,Cancelada,Completada'],
             'fecha' => ['nullable', 'date_format:Y-m-d'],
         ]);
-        $paciente = Paciente::where('email', Auth::user()->email)->first();
+        $paciente = Auth::user()->fichaPaciente;
         $citas = collect();
         if ($paciente) {
             $citas = Cita::where('paciente_id', $paciente->id)
@@ -41,9 +41,9 @@ class CitaController extends Controller
         }
         $datos = $validacion['datos'];
 
-        $paciente = Paciente::where('email', Auth::user()->email)->first();
+        $paciente = Auth::user()->fichaPaciente;
         if (!$paciente) {
-            return redirect()->back()->withErrors(['No se encontró ficha de paciente vinculada a tu correo. Contacta recepción.']);
+            return redirect()->back()->withErrors(['Tu cuenta aún no está vinculada a una ficha de paciente. Contacta al laboratorio.']);
         }
 
         $cita = Cita::create([
@@ -63,7 +63,7 @@ class CitaController extends Controller
     public function cancelar($id)
     {
         $cita = Cita::findOrFail($id);
-        $paciente = Paciente::where('email', Auth::user()->email)->first();
+        $paciente = Auth::user()->fichaPaciente;
         $esDueno = $paciente && $cita->paciente_id === $paciente->id;
         $esAdmin = in_array(Auth::user()->rol, ['Administrador','Recepcionista']);
         if (!$esDueno && !$esAdmin) abort(403);

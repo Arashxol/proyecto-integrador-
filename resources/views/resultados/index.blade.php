@@ -22,7 +22,7 @@
 </div>
 <div class="card-body">
 <form method="GET" class="row g-2">
-<div class="col-md-4"><input name="buscar" value="{{ request('buscar') }}" placeholder="Paciente, CI, orden, análisis..." class="form-control"></div>
+<div class="col-md-4"><input name="buscar" value="{{ request('buscar') }}" placeholder="ID, paciente, CI, orden, muestra o examen" class="form-control"></div>
 <div class="col-md-2">
 <select name="estado" class="form-select">
 <option value="">Todos los estados</option>

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Paciente extends Model {
@@ -11,5 +12,10 @@ class Paciente extends Model {
 
     public function ordenes(): HasMany {
         return $this->hasMany(OrdenAnalisis::class);
+    }
+
+    public function cuentaPortal(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'portal_user_id');
     }
 }

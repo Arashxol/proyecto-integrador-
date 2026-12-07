@@ -31,10 +31,13 @@ class PacienteSeeder extends Seeder
 
             // Crear usuario paciente para los que tienen email (portal paciente)
             if (in_array($data['email'], ['paciente@dialab.com', 'maria.flores@example.com'])) {
-                User::firstOrCreate(
+                $cuenta = User::firstOrCreate(
                     ['email' => $data['email']],
                     ['name' => $data['nombre_completo'], 'password' => Hash::make('password123'), 'rol' => 'Paciente', 'activo' => true]
                 );
+                if ($paciente->wasRecentlyCreated && $cuenta->wasRecentlyCreated) {
+                    $paciente->cuentaPortal()->associate($cuenta)->save();
+                }
             }
         }
     }

@@ -36,7 +36,6 @@ class DatabaseSeeder extends Seeder
             AnalisisSeeder::class,
             PacienteSeeder::class,
             OrdenSeeder::class,
-            MLSeeder::class,
         ]);
     }
 }

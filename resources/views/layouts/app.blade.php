@@ -51,12 +51,6 @@
   <a href="{{ route('laboratorio.reportes') }}" class="nav-link {{ request()->routeIs('laboratorio.reportes') ? 'active' : '' }}"><i class="bi bi-graph-up"></i> Reportes</a>
   @endif
 
-  @if(in_array(auth()->user()->rol, ['Administrador','Bioquimico']))
-  <div class="nav-section">Análisis</div>
-  <a href="{{ route('deteccion.index') }}" class="nav-link {{ request()->routeIs('deteccion.*') ? 'active' : '' }}"><i class="bi bi-clipboard-data"></i> Detección de análisis</a>
-  <a href="{{ route('ml.index') }}" class="nav-link {{ request()->routeIs('ml.*') ? 'active' : '' }}"><i class="bi bi-robot"></i> ML · Anomalías</a>
-  @endif
-
   @if(auth()->user()->rol==='Paciente')
   <div class="nav-section">Paciente</div>
   <a href="{{ route('paciente.citas.index') }}" class="nav-link {{ request()->routeIs('paciente.citas.*') ? 'active' : '' }}"><i class="bi bi-calendar-check"></i> Mis Citas</a>

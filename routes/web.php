@@ -1,9 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AnalisisHeuristicoController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DeteccionAnalisisController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrdenController;
 use App\Http\Controllers\ResultadoController;
@@ -43,12 +41,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/resultados/exportar/{id}', [\App\Http\Controllers\ResultadosController::class, 'exportar'])->name('resultados.exportar');
     });
 
-    // Detección de Anomalías (Machine Learning Simplificado)
-    Route::middleware([CheckRol::class . ':Administrador,Bioquimico'])->group(function () {
-        Route::get('/deteccion-analisis', [DeteccionAnalisisController::class, 'index'])->name('deteccion.index');
-        Route::post('/deteccion-analisis/evaluar', [DeteccionAnalisisController::class, 'evaluar'])->name('deteccion.evaluar');
-    });
-
     // Registro de Pacientes (todos los roles menos Paciente)
     Route::middleware([CheckRol::class . ':Administrador,Recepcionista,Bioquimico'])->group(function () {
         Route::get('/pacientes/nuevo', [\App\Http\Controllers\PacienteController::class, 'create'])->name('pacientes.crear');
@@ -68,6 +60,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/admin/usuarios', [AdminController::class, 'crearUsuario'])->name('admin.usuarios.crear');
         Route::post('/admin/usuarios/{id}/toggle', [AdminController::class, 'toggleActivo'])->name('admin.usuarios.toggle');
         Route::get('/admin/pacientes', [AdminController::class, 'pacientes'])->name('admin.pacientes');
+        Route::post('/admin/pacientes/{paciente}/portal', [AdminController::class, 'actualizarPortal'])->name('admin.pacientes.portal');
         Route::get('/admin/logs', [AdminController::class, 'logs'])->name('admin.logs');
         Route::get('/admin/backups', [AdminController::class, 'backups'])->name('admin.backups');
         Route::post('/admin/backups/generar', [AdminController::class, 'generarBackup'])->name('admin.backups.generar');
@@ -98,13 +91,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/citas', [\App\Http\Controllers\CitaController::class, 'index'])->name('citas.index');
         Route::post('/citas', [\App\Http\Controllers\CitaController::class, 'crear'])->name('citas.crear');
         Route::post('/citas/{id}/estado', [\App\Http\Controllers\CitaController::class, 'actualizarEstado'])->name('citas.estado');
-    });
-
-    // Machine Learning: deteccion de anomalias en resultados de laboratorio (Isolation Forest)
-    Route::middleware([CheckRol::class . ':Administrador,Bioquimico'])->group(function () {
-        Route::get('/analisis-ml', [\App\Http\Controllers\MLAnomaliasController::class, 'index'])->name('ml.index');
-        Route::post('/analisis-ml/ejecutar', [\App\Http\Controllers\MLAnomaliasController::class, 'ejecutar'])->name('ml.ejecutar');
-        Route::get('/analisis-ml/comparar', [\App\Http\Controllers\MLAnomaliasController::class, 'comparar'])->name('ml.comparar');
     });
 
 });

@@ -7,7 +7,9 @@ use App\Models\AuditoriaLog;
 use App\Models\Paciente;
 use App\Libraries\Validaciones;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
@@ -61,7 +63,7 @@ class AdminController extends Controller
     public function pacientes(Request $request)
     {
         $filtros = $request->validate(['buscar' => ['nullable', 'string', 'max:150']]);
-        $pacientes = Paciente::withCount('ordenes')
+        $pacientes = Paciente::with('cuentaPortal')->withCount('ordenes')
             ->when($request->filled('buscar'), function ($query) use ($filtros) {
                 $patron = '%'.$filtros['buscar'].'%';
                 $query->where(fn ($pacientes) => $pacientes->where('nombre_completo', 'like', $patron)
@@ -69,7 +71,41 @@ class AdminController extends Controller
                     ->orWhere('email', 'like', $patron));
             })
             ->orderBy('nombre_completo')->orderBy('id')->paginate(15)->withQueryString();
-        return view('admin.pacientes', compact('pacientes', 'filtros'));
+        $correos = $pacientes->getCollection()->pluck('email')->filter()->unique()->values();
+        $cuentasPortal = User::where('rol', 'Paciente')
+            ->whereDoesntHave('fichaPaciente')
+            ->whereIn('email', $correos)
+            ->get(['id', 'email'])
+            ->keyBy(fn ($cuenta) => strtolower($cuenta->email));
+
+        return view('admin.pacientes', compact('pacientes', 'filtros', 'cuentasPortal'));
+    }
+
+    public function actualizarPortal(Request $request, Paciente $paciente)
+    {
+        $datos = $request->validate(['accion' => ['required', 'in:vincular,desvincular']]);
+        $vincular = $datos['accion'] === 'vincular';
+
+        DB::transaction(function () use ($paciente, $vincular) {
+            $ficha = Paciente::lockForUpdate()->findOrFail($paciente->id);
+            if ($vincular === ($ficha->portal_user_id !== null)) {
+                return;
+            }
+
+            $cuenta = null;
+            if ($vincular && $ficha->email) {
+                $cuenta = User::where('rol', 'Paciente')->where('email', $ficha->email)->lockForUpdate()->first();
+            }
+            if ($vincular && (!$cuenta || $cuenta->fichaPaciente()->exists())) {
+                throw ValidationException::withMessages(['portal' => 'No hay una cuenta de paciente disponible con el correo de esta ficha.']);
+            }
+
+            $ficha->cuentaPortal()->associate($cuenta);
+            $ficha->save();
+            AuditoriaLog::registrar($vincular ? 'Vinculación de portal paciente' : 'Desvinculación de portal paciente', 'pacientes', $ficha->id);
+        });
+
+        return back()->with('success', $vincular ? 'Cuenta vinculada al portal del paciente.' : 'Cuenta desvinculada del portal.');
     }
 
     public function logs(Request $request)
