@@ -4,6 +4,17 @@
 @section('top_subtitle','Trazabilidad y estado')
 
 @section('content')
+@if($hepatitis)
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-white">Revisión clínica</div>
+        <div class="card-body">
+            @if($hepatitis)
+                <h6>Seguimiento de hepatitis C en esta orden</h6>
+                <p class="mb-2">{{ $hepatitis['estado'] }}</p>
+            @endif
+        </div>
+    </div>
+@endif
 <div class="row g-4">
 <div class="col-lg-8">
 <div class="card shadow-sm mb-3"><div class="card-header bg-white"><i class="bi bi-diagram-3"></i> Trazabilidad</div><div class="card-body">

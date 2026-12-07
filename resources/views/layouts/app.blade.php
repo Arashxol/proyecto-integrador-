@@ -90,7 +90,15 @@
   </div>
 
   <main class="dialab-main">
-    @if(session('success'))<div class="alert alert-success alert-dismissible fade show shadow-sm">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>@endif
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
+            {{ session('success') }}
+            @foreach(session('muestras_revision', []) as $id => $codigo)
+                <a class="alert-link d-inline-block ms-2" href="{{ route('muestras.show', $id) }}">Revisar {{ $codigo }}</a>
+            @endforeach
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    @endif
     @if(session('ci_duplicado'))<div class="alert alert-warning alert-dismissible fade show border-warning shadow-sm"><strong>⚠️ CI Duplicado:</strong> {{ session('ci_duplicado') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>@endif
     @if($errors->any())<div class="alert alert-danger shadow-sm"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
     <div id="ciAlert" class="alert alert-warning alert-dismissible fade show d-none shadow-sm"><strong>⚠️ Atención:</strong> <span id="ciAlertMsg"></span><button type="button" class="btn-close" onclick="document.getElementById('ciAlert').classList.add('d-none')"></button></div>

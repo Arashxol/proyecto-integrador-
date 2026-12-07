@@ -46,6 +46,10 @@ We would like to extend our thanks to the following sponsors for funding Laravel
 
 Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
+## Revisión de resultados y hepatitis C en DIALAB
+
+Ejecuta `php artisan help laboratorio:catalogo-vhc` para consultar cómo cargar los cinco análisis con los precios del laboratorio, en el orden ALT, AST, bilirrubina total, anti-VHC y ARN del VHC. Configura los rangos de referencia numéricos del laboratorio para los tres análisis del perfil y usa las unidades U/L, U/L y mg/dL, respectivamente. Registra anti-VHC como `Reactivo` o `No reactivo` y ARN como `Detectado` o `No detectado` cuando el informe sea concluyente. El seguimiento reúne las pruebas validadas de la misma orden.
+
 ## Code of Conduct
 
 In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).

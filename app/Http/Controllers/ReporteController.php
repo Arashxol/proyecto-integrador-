@@ -50,7 +50,7 @@ class ReporteController extends Controller {
 
         $ordenesPorEstado = (clone $queryOrdenes)->select('estado', DB::raw('count(*) as total'))->groupBy('estado')->pluck('total','estado');
         $muestrasPorEstado = (clone $queryMuestras)->select('estado', DB::raw('count(*) as total'))->groupBy('estado')->pluck('total','estado');
-        $ingresosPorMes = OrdenAnalisis::select(DB::raw("DATE_FORMAT(fecha_solicitud, '%Y-%m') as mes"), DB::raw('SUM(total) as ingresos'))
+        $ingresosPorMes = OrdenAnalisis::selectRaw('SUBSTR(fecha_solicitud, 1, 7) as mes, SUM(total) as ingresos')
             ->where('estado','Completada')
             ->when($desde, fn($q) => $q->whereDate('fecha_solicitud', '>=', $desde))
             ->when($hasta, fn($q) => $q->whereDate('fecha_solicitud', '<=', $hasta))
