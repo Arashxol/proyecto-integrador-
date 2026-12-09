@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema experto · DIALAB</title>
+    <link rel="stylesheet" href="/estilo.css">
+    <script src="/alerta-resultado.js" defer></script>
+    <script src="/interfaz.js" defer></script>
+</head>
+<body data-dialab="%%DIALAB%%" data-vista="%%VISTA%%">
+    <header class="cabecera">
+        <div class="marco barra">
+            <a href="/" class="marca"><span class="marca-app">DIALAB</span><strong>Sistema experto</strong></a>
+            <nav aria-label="Navegación" id="navegacion">
+                <a id="volver-dialab" href="%%DIALAB%%/">Volver a DIALAB</a>
+            </nav>
+        </div>
+    </header>
+    <main class="marco">
+        <div id="aviso" role="status" aria-live="polite" tabindex="-1" hidden></div>
+        <div id="contenido"><p class="cargando" role="status">Conectando con DIALAB…</p></div>
+    </main>
+</body>
+</html>
